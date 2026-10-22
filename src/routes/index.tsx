@@ -64,7 +64,7 @@ function Index() {
     lat: p.lat,
     lng: p.lng,
     title: p.title,
-    subtitle: p.city ?? undefined,
+    ...(p.city ? { subtitle: p.city } : {}),
     status: p.dangers.length ? "danger" : "approved",
   }));
 

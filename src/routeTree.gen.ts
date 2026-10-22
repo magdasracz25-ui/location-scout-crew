@@ -14,7 +14,10 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RankingRouteImport } from './routes/ranking'
 import { Route as AuthenticatedDodajRouteImport } from './routes/_authenticated/dodaj'
+import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
 import { Route as AuthenticatedSkrzynkaRouteImport } from './routes/_authenticated/skrzynka'
+import { Route as MiejsceIdRouteImport } from './routes/miejsce.$id'
+import { Route as ProfilIdRouteImport } from './routes/profil.$id'
 import { Route as ApiPublicPhotoSplatRouteImport } from './routes/api/public/photo/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,10 +44,25 @@ const AuthenticatedDodajRoute = AuthenticatedDodajRouteImport.update({
   path: '/dodaj',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPanelRoute = AuthenticatedPanelRouteImport.update({
+  id: '/panel',
+  path: '/panel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSkrzynkaRoute = AuthenticatedSkrzynkaRouteImport.update({
   id: '/skrzynka',
   path: '/skrzynka',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const MiejsceIdRoute = MiejsceIdRouteImport.update({
+  id: '/miejsce/$id',
+  path: '/miejsce/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilIdRoute = ProfilIdRouteImport.update({
+  id: '/profil/$id',
+  path: '/profil/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPhotoSplatRoute = ApiPublicPhotoSplatRouteImport.update({
   id: '/api/public/photo/$',
@@ -57,7 +75,10 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/ranking': typeof RankingRoute
   '/dodaj': typeof AuthenticatedDodajRoute
+  '/panel': typeof AuthenticatedPanelRoute
   '/skrzynka': typeof AuthenticatedSkrzynkaRoute
+  '/miejsce/$id': typeof MiejsceIdRoute
+  '/profil/$id': typeof ProfilIdRoute
   '/api/public/photo/$': typeof ApiPublicPhotoSplatRoute
 }
 export interface FileRoutesByTo {
@@ -65,7 +86,10 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/ranking': typeof RankingRoute
   '/dodaj': typeof AuthenticatedDodajRoute
+  '/panel': typeof AuthenticatedPanelRoute
   '/skrzynka': typeof AuthenticatedSkrzynkaRoute
+  '/miejsce/$id': typeof MiejsceIdRoute
+  '/profil/$id': typeof ProfilIdRoute
   '/api/public/photo/$': typeof ApiPublicPhotoSplatRoute
 }
 export interface FileRoutesById {
@@ -75,16 +99,35 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/ranking': typeof RankingRoute
   '/_authenticated/dodaj': typeof AuthenticatedDodajRoute
+  '/_authenticated/panel': typeof AuthenticatedPanelRoute
   '/_authenticated/skrzynka': typeof AuthenticatedSkrzynkaRoute
+  '/miejsce/$id': typeof MiejsceIdRoute
+  '/profil/$id': typeof ProfilIdRoute
   '/api/public/photo/$': typeof ApiPublicPhotoSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/ranking' | '/dodaj' | '/skrzynka' | '/api/public/photo/$'
+    | '/'
+    | '/auth'
+    | '/ranking'
+    | '/dodaj'
+    | '/panel'
+    | '/skrzynka'
+    | '/miejsce/$id'
+    | '/profil/$id'
+    | '/api/public/photo/$'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/auth' | '/ranking' | '/dodaj' | '/skrzynka' | '/api/public/photo/$'
+    | '/'
+    | '/auth'
+    | '/ranking'
+    | '/dodaj'
+    | '/panel'
+    | '/skrzynka'
+    | '/miejsce/$id'
+    | '/profil/$id'
+    | '/api/public/photo/$'
   id:
     | '__root__'
     | '/'
@@ -92,7 +135,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ranking'
     | '/_authenticated/dodaj'
+    | '/_authenticated/panel'
     | '/_authenticated/skrzynka'
+    | '/miejsce/$id'
+    | '/profil/$id'
     | '/api/public/photo/$'
   fileRoutesById: FileRoutesById
 }
@@ -101,6 +147,8 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   RankingRoute: typeof RankingRoute
+  MiejsceIdRoute: typeof MiejsceIdRoute
+  ProfilIdRoute: typeof ProfilIdRoute
   ApiPublicPhotoSplatRoute: typeof ApiPublicPhotoSplatRoute
 }
 
@@ -141,12 +189,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDodajRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/panel': {
+      id: '/_authenticated/panel'
+      path: '/panel'
+      fullPath: '/panel'
+      preLoaderRoute: typeof AuthenticatedPanelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/skrzynka': {
       id: '/_authenticated/skrzynka'
       path: '/skrzynka'
       fullPath: '/skrzynka'
       preLoaderRoute: typeof AuthenticatedSkrzynkaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/miejsce/$id': {
+      id: '/miejsce/$id'
+      path: '/miejsce/$id'
+      fullPath: '/miejsce/$id'
+      preLoaderRoute: typeof MiejsceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profil/$id': {
+      id: '/profil/$id'
+      path: '/profil/$id'
+      fullPath: '/profil/$id'
+      preLoaderRoute: typeof ProfilIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/photo/$': {
       id: '/api/public/photo/$'
@@ -160,11 +229,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDodajRoute: typeof AuthenticatedDodajRoute
+  AuthenticatedPanelRoute: typeof AuthenticatedPanelRoute
   AuthenticatedSkrzynkaRoute: typeof AuthenticatedSkrzynkaRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDodajRoute: AuthenticatedDodajRoute,
+  AuthenticatedPanelRoute: AuthenticatedPanelRoute,
   AuthenticatedSkrzynkaRoute: AuthenticatedSkrzynkaRoute,
 }
 
@@ -176,6 +247,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   RankingRoute: RankingRoute,
+  MiejsceIdRoute: MiejsceIdRoute,
+  ProfilIdRoute: ProfilIdRoute,
   ApiPublicPhotoSplatRoute: ApiPublicPhotoSplatRoute,
 }
 export const routeTree = rootRouteImport
