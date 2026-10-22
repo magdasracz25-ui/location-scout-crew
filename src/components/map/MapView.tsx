@@ -70,7 +70,7 @@ export default function MapView({
           key={marker.id}
           position={[marker.lat, marker.lng]}
           icon={pinIcon(marker.status)}
-          eventHandlers={onMarkerClick ? { click: () => onMarkerClick(marker.id) } : undefined}
+          eventHandlers={onMarkerClick ? { click: () => onMarkerClick(marker.id) } : {}}
         >
           <Popup>
             <span className="stencil text-xs">{marker.title}</span>

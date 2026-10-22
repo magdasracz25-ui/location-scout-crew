@@ -52,7 +52,7 @@ function Inbox() {
   const unreadIds = received.filter((m) => !m.read).map((m) => m.id).join(",");
 
   useEffect(() => {
-    if (!unreadIds) return;
+    if (!unreadIds) return undefined;
     supabase
       .from("messages")
       .update({ read: true })
