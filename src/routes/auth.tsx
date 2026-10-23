@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureOwner } from "@/lib/admin.functions";
-import { OWNER_EMAIL, OWNER_LOGIN } from "@/lib/urbex";
+import { OWNER_EMAIL, OWNER_LOGIN, OWNER_LOGIN_ALIASES } from "@/lib/urbex";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
