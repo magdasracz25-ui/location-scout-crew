@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureOwner } from "@/lib/admin.functions";
-import { OWNER_EMAIL, OWNER_LOGIN } from "@/lib/urbex";
+import { OWNER_EMAIL, OWNER_LOGIN, OWNER_LOGIN_ALIASES } from "@/lib/urbex";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -38,7 +38,7 @@ function AuthPage() {
     setBusy(true);
     try {
       let email = login.trim();
-      if (email.toLowerCase() === OWNER_LOGIN.toLowerCase()) {
+      if (OWNER_LOGIN_ALIASES.some((alias) => alias.toLowerCase() === email.toLowerCase())) {
         await ensureOwner();
         email = OWNER_EMAIL;
       }
@@ -59,7 +59,7 @@ function AuthPage() {
       toast.error("Nazwa użytkownika musi mieć min. 3 znaki");
       return;
     }
-    if (reg.username.trim().toLowerCase() === OWNER_LOGIN.toLowerCase()) {
+    if (OWNER_LOGIN_ALIASES.some((alias) => alias.toLowerCase() === reg.username.trim().toLowerCase())) {
       toast.error("Ta nazwa jest zarezerwowana");
       return;
     }
@@ -100,7 +100,7 @@ function AuthPage() {
           <TabsContent value="login">
             <form onSubmit={onLogin} className="space-y-4 pt-4">
               <div className="space-y-1.5">
-                <Label htmlFor="login">E-mail (lub login właściciela)</Label>
+                <Label htmlFor="login">E-mail (lub login: Owner / admin)</Label>
                 <Input id="login" required value={login} onChange={(e) => setLogin(e.target.value)} />
               </div>
               <div className="space-y-1.5">

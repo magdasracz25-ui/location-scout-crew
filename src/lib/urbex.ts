@@ -1,5 +1,6 @@
 export const OWNER_LOGIN = "Owner";
 export const OWNER_EMAIL = "owner@urbexpolska.pl";
+export const OWNER_LOGIN_ALIASES = [OWNER_LOGIN, "admin", "administrator"];
 
 export const DANGER_OPTIONS = [
   "Zawalający się strop",
