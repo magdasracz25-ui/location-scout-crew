@@ -65,7 +65,10 @@ function Inbox() {
     const { error } = await supabase
       .from("messages")
       .insert({ sender_id: userId, recipient_id: replyTo, body: body.trim() });
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Wysłano");
     setBody("");
     setReplyTo(null);
