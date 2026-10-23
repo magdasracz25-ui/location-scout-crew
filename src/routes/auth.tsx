@@ -100,7 +100,7 @@ function AuthPage() {
           <TabsContent value="login">
             <form onSubmit={onLogin} className="space-y-4 pt-4">
               <div className="space-y-1.5">
-                <Label htmlFor="login">E-mail (lub login właściciela)</Label>
+                <Label htmlFor="login">E-mail (lub login: Owner / admin)</Label>
                 <Input id="login" required value={login} onChange={(e) => setLogin(e.target.value)} />
               </div>
               <div className="space-y-1.5">
