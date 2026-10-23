@@ -1,8 +1,26 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Award, Eye, MessageSquare, Pencil, Send } from "lucide-react";
 
 import { PageShell } from "@/components/SignInPrompt";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { setUserBadge, setUserBanned, setUserRole } from "@/lib/admin.functions";
+import { createBanRequest, updateMyProfile } from "@/lib/panel.functions";
+import { formatDateTime } from "@/lib/urbex";
 
 export const Route = createFileRoute("/profil/$id")({
   head: () => ({
@@ -20,31 +38,410 @@ export const Route = createFileRoute("/profil/$id")({
 
 function ProfilePage() {
   const { id } = Route.useParams();
+  const me = useMe();
+  const queryClient = useQueryClient();
+  const isOwn = me.userId === id;
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [form, setForm] = useState({
+    username: "",
+    bio: "",
+    tiktok: "",
+    discord: "",
+    telegram: "",
+    instagram: "",
+  });
+  const [msg, setMsg] = useState("");
+  const [banReason, setBanReason] = useState("");
+
   const q = useQuery({
     queryKey: ["profile", id],
     queryFn: async () => {
-      const [{ data: profile }, { data: stats }] = await Promise.all([
+      const [
+        { data: profile },
+        { data: stats },
+        { data: badgeRows },
+        { data: places },
+        { data: comments },
+        { data: roles },
+      ] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
         supabase.from("leaderboard").select("*").eq("user_id", id).maybeSingle(),
+        supabase.from("user_badges").select("badge_id, badges(name, description)").eq("user_id", id),
+        supabase.from("places").select("*").eq("author_id", id).order("created_at", { ascending: false }),
+        supabase
+          .from("comments")
+          .select("id, body, created_at, place_id, places(title)")
+          .eq("author_id", id)
+          .order("created_at", { ascending: false })
+          .limit(10),
+        supabase.from("user_roles").select("role").eq("user_id", id),
       ]);
-      return { profile, stats };
+      const totalViews = (places ?? []).reduce((sum, p) => sum + (p.views_count ?? 0), 0);
+      return {
+        profile,
+        stats,
+        badges: badgeRows ?? [],
+        places: places ?? [],
+        comments: comments ?? [],
+        roles: (roles ?? []).map((r) => r.role),
+        totalViews,
+      };
     },
   });
+
+  const allBadges = useQuery({
+    queryKey: ["all-badges"],
+    enabled: me.isOwner,
+    queryFn: async () => {
+      const { data } = await supabase.from("badges").select("*").order("name");
+      return data ?? [];
+    },
+  });
+
   const p = q.data?.profile;
+
+  function refresh() {
+    queryClient.invalidateQueries({ queryKey: ["profile", id] });
+    queryClient.invalidateQueries({ queryKey: ["me"] });
+  }
+
+  function openEdit() {
+    if (!p) return;
+    setForm({
+      username: p.username,
+      bio: p.bio ?? "",
+      tiktok: p.tiktok ?? "",
+      discord: p.discord ?? "",
+      telegram: p.telegram ?? "",
+      instagram: p.instagram ?? "",
+    });
+    setEditOpen(true);
+  }
+
+  async function saveProfile() {
+    try {
+      await updateMyProfile({ data: form });
+      toast.success("Profil zapisany");
+      setEditOpen(false);
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Błąd zapisu");
+    }
+  }
+
+  async function sendMessage() {
+    if (!msg.trim() || !me.userId) return;
+    const { error } = await supabase
+      .from("messages")
+      .insert({ sender_id: me.userId, recipient_id: id, body: msg.trim() });
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Wiadomość wysłana");
+    setMsg("");
+  }
+
+  async function toggleRole(hasAdmin: boolean) {
+    try {
+      await setUserRole({ data: { userId: id, role: "admin", action: hasAdmin ? "revoke" : "grant" } });
+      toast.success(hasAdmin ? "Odebrano rolę admina" : "Nadano rolę admina");
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Błąd");
+    }
+  }
+
+  async function toggleBadge(badgeId: string, has: boolean) {
+    try {
+      await setUserBadge({ data: { userId: id, badgeId, action: has ? "revoke" : "grant" } });
+      toast.success(has ? "Odebrano odznakę" : "Nadano odznakę");
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Błąd");
+    }
+  }
+
+  async function toggleBan() {
+    if (!p) return;
+    try {
+      await setUserBanned({ data: { userId: id, banned: !p.banned } });
+      toast.success(p.banned ? "Odbanowano" : "Zbanowano użytkownika");
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Błąd");
+    }
+  }
+
+  async function sendBanRequest() {
+    if (banReason.trim().length < 3) {
+      toast.error("Podaj powód (min. 3 znaki)");
+      return;
+    }
+    try {
+      await createBanRequest({ data: { targetUserId: id, reason: banReason.trim() } });
+      toast.success("Wniosek o bana wysłany do właściciela");
+      setBanReason("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Błąd");
+    }
+  }
+
+  if (q.isLoading) {
+    return (
+      <PageShell>
+        <p className="text-muted-foreground">Ładowanie…</p>
+      </PageShell>
+    );
+  }
+
+  if (!p) {
+    return (
+      <PageShell>
+        <p className="text-muted-foreground">Nie znaleziono profilu.</p>
+      </PageShell>
+    );
+  }
+
+  const targetRoles = q.data?.roles ?? [];
+  const hasAdmin = targetRoles.includes("admin");
+  const hasOwner = targetRoles.includes("owner");
+  const ownedBadgeIds = new Set(q.data?.badges.map((b) => b.badge_id));
+  const socials = [
+    { label: "TikTok", value: p.tiktok },
+    { label: "Discord", value: p.discord },
+    { label: "Telegram", value: p.telegram },
+    { label: "Instagram", value: p.instagram },
+  ].filter((s) => s.value);
+
   return (
     <PageShell>
-      {!p ? (
-        <p className="text-muted-foreground">{q.isLoading ? "Ładowanie…" : "Nie znaleziono profilu."}</p>
-      ) : (
-        <div className="panel space-y-2 p-6">
-          <h1 className="stencil text-3xl">{p.username}</h1>
+      <div className="space-y-6">
+        <div className="panel space-y-3 p-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="stencil text-3xl">{p.username}</h1>
+            {hasOwner ? (
+              <span className="rounded-sm bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+                Właściciel
+              </span>
+            ) : hasAdmin ? (
+              <span className="rounded-sm bg-secondary px-2 py-0.5 text-xs font-semibold">Admin</span>
+            ) : null}
+            {p.banned ? (
+              <span className="rounded-sm bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">
+                Zbanowany
+              </span>
+            ) : null}
+            {isOwn ? (
+              <Button size="sm" variant="outline" className="ml-auto" onClick={openEdit}>
+                <Pencil className="h-4 w-4" /> Edytuj profil
+              </Button>
+            ) : null}
+          </div>
           {p.bio ? <p className="text-sm text-muted-foreground">{p.bio}</p> : null}
+
+          {socials.length ? (
+            <div className="flex flex-wrap gap-2">
+              {socials.map((s) => (
+                <span key={s.label} className="rounded-sm border border-border px-2 py-1 text-xs">
+                  {s.label}: <span className="font-semibold">{s.value}</span>
+                </span>
+              ))}
+            </div>
+          ) : null}
+
           <p className="text-sm">
-            Miejsca: {q.data?.stats?.places_count ?? 0} · Zdjęcia: {q.data?.stats?.photos_count ?? 0} ·
-            Punkty: {q.data?.stats?.score ?? 0}
+            Miejsca: {q.data?.stats?.places_count ?? 0} · Zdjęcia: {q.data?.stats?.photos_count ?? 0} · Punkty:{" "}
+            {q.data?.stats?.score ?? 0} · <Eye className="inline h-3.5 w-3.5" /> {q.data?.totalViews ?? 0}{" "}
+            wyświetleń
           </p>
+
+          {q.data?.badges.length ? (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {q.data.badges.map((b) => (
+                <span
+                  key={b.badge_id}
+                  title={b.badges?.description ?? ""}
+                  className="flex items-center gap-1 rounded-sm bg-secondary px-2 py-1 text-xs"
+                >
+                  <Award className="h-3.5 w-3.5 text-primary" /> {b.badges?.name}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
-      )}
+
+        {!isOwn && me.userId ? (
+          <div className="panel flex flex-wrap items-center gap-2 p-4">
+            <Input
+              placeholder="Napisz wiadomość…"
+              value={msg}
+              onChange={(e) => setMsg(e.target.value)}
+              className="min-w-[200px] flex-1"
+            />
+            <Button size="sm" onClick={sendMessage}>
+              <Send className="h-4 w-4" /> Wyślij
+            </Button>
+          </div>
+        ) : null}
+
+        {me.isOwner && !isOwn && !hasOwner ? (
+          <div className="panel space-y-3 p-4">
+            <h2 className="stencil text-lg">Zarządzanie (właściciel)</h2>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={() => toggleRole(hasAdmin)}>
+                {hasAdmin ? "Odbierz rolę admina" : "Nadaj rolę admina"}
+              </Button>
+              <Button size="sm" variant="destructive" onClick={toggleBan}>
+                {p.banned ? "Odbanuj" : "Zbanuj"}
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {allBadges.data?.map((b) => (
+                <Button
+                  key={b.id}
+                  size="sm"
+                  variant={ownedBadgeIds.has(b.id) ? "default" : "outline"}
+                  onClick={() => toggleBadge(b.id, ownedBadgeIds.has(b.id))}
+                >
+                  <Award className="h-3.5 w-3.5" /> {b.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {me.isStaff && !me.isOwner && !isOwn && !hasOwner && !hasAdmin ? (
+          <div className="panel flex flex-wrap items-center gap-2 p-4">
+            <Input
+              placeholder="Powód wniosku o bana…"
+              value={banReason}
+              onChange={(e) => setBanReason(e.target.value)}
+              className="min-w-[200px] flex-1"
+            />
+            <Button size="sm" variant="outline" onClick={sendBanRequest}>
+              Wyślij wniosek o bana
+            </Button>
+          </div>
+        ) : null}
+
+        <section className="space-y-3">
+          <h2 className="stencil text-xl">Miejsca użytkownika ({q.data?.places.length ?? 0})</h2>
+          {q.data?.places.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Brak dodanych miejsc.</p>
+          ) : null}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {q.data?.places.map((place) => (
+              <Link
+                key={place.id}
+                to="/miejsce/$id"
+                params={{ id: place.id }}
+                className="panel block space-y-1 p-4 transition-colors hover:border-primary"
+              >
+                <p className="font-semibold">{place.title}</p>
+                <p className="text-xs text-muted-foreground">
+                  {place.status === "approved"
+                    ? "Zatwierdzone"
+                    : place.status === "pending"
+                      ? "Oczekuje na moderację"
+                      : `Odrzucone${place.reject_reason ? `: ${place.reject_reason}` : ""}`}{" "}
+                  · <Eye className="inline h-3 w-3" /> {place.views_count}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="stencil text-xl">Ostatnia aktywność</h2>
+          {q.data?.comments.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Brak aktywności.</p>
+          ) : null}
+          {q.data?.comments.map((c) => (
+            <div key={c.id} className="panel space-y-1 p-3">
+              <p className="text-xs text-muted-foreground">
+                <MessageSquare className="inline h-3 w-3" /> Komentarz w{" "}
+                <Link
+                  to="/miejsce/$id"
+                  params={{ id: c.place_id }}
+                  className="text-primary hover:underline"
+                >
+                  {c.places?.title ?? "miejsce"}
+                </Link>{" "}
+                · {formatDateTime(c.created_at)}
+              </p>
+              <p className="text-sm">{c.body}</p>
+            </div>
+          ))}
+        </section>
+      </div>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogTrigger asChild>
+          <span className="hidden" />
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edytuj profil</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label>Nazwa użytkownika</Label>
+              <Input
+                value={form.username}
+                maxLength={30}
+                onChange={(e) => setForm({ ...form, username: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>O mnie</Label>
+              <Textarea
+                value={form.bio}
+                maxLength={500}
+                onChange={(e) => setForm({ ...form, bio: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>TikTok</Label>
+                <Input
+                  placeholder="@nick"
+                  value={form.tiktok}
+                  onChange={(e) => setForm({ ...form, tiktok: e.target.value })}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Discord</Label>
+                <Input
+                  placeholder="nick"
+                  value={form.discord}
+                  onChange={(e) => setForm({ ...form, discord: e.target.value })}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Telegram</Label>
+                <Input
+                  placeholder="@nick"
+                  value={form.telegram}
+                  onChange={(e) => setForm({ ...form, telegram: e.target.value })}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Instagram</Label>
+                <Input
+                  placeholder="@nick"
+                  value={form.instagram}
+                  onChange={(e) => setForm({ ...form, instagram: e.target.value })}
+                />
+              </div>
+            </div>
+            <Button className="w-full" onClick={saveProfile}>
+              Zapisz zmiany
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </PageShell>
   );
 }

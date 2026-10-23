@@ -179,6 +179,7 @@ export type Database = {
           reviewed_by: string | null
           status: Database["public"]["Enums"]["place_status"]
           title: string
+          views_count: number
         }
         Insert: {
           author_id: string
@@ -193,6 +194,7 @@ export type Database = {
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["place_status"]
           title: string
+          views_count?: number
         }
         Update: {
           author_id?: string
@@ -207,6 +209,7 @@ export type Database = {
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["place_status"]
           title?: string
+          views_count?: number
         }
         Relationships: []
       }
@@ -216,7 +219,11 @@ export type Database = {
           banned: boolean
           bio: string | null
           created_at: string
+          discord: string | null
           id: string
+          instagram: string | null
+          telegram: string | null
+          tiktok: string | null
           username: string
         }
         Insert: {
@@ -224,7 +231,11 @@ export type Database = {
           banned?: boolean
           bio?: string | null
           created_at?: string
+          discord?: string | null
           id: string
+          instagram?: string | null
+          telegram?: string | null
+          tiktok?: string | null
           username: string
         }
         Update: {
@@ -232,7 +243,11 @@ export type Database = {
           banned?: boolean
           bio?: string | null
           created_at?: string
+          discord?: string | null
           id?: string
+          instagram?: string | null
+          telegram?: string | null
+          tiktok?: string | null
           username?: string
         }
         Relationships: []
@@ -312,6 +327,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_place_views: { Args: { _place_id: string }; Returns: number }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {

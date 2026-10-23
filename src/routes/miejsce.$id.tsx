@@ -1,9 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
+import { Eye, Trash2 } from "lucide-react";
 
 import { PageShell } from "@/components/SignInPrompt";
+import { Button } from "@/components/ui/button";
+import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { photoUrl } from "@/lib/urbex";
+import { deletePhoto, deletePlace } from "@/lib/panel.functions";
+import { formatDateTime, photoUrl } from "@/lib/urbex";
 
 export const Route = createFileRoute("/miejsce/$id")({
   head: () => ({
@@ -21,6 +27,11 @@ export const Route = createFileRoute("/miejsce/$id")({
 
 function PlacePage() {
   const { id } = Route.useParams();
+  const me = useMe();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const counted = useRef(false);
+
   const q = useQuery({
     queryKey: ["place", id],
     queryFn: async () => {
@@ -28,10 +39,51 @@ function PlacePage() {
         supabase.from("places").select("*").eq("id", id).maybeSingle(),
         supabase.from("place_photos").select("id, path").eq("place_id", id),
       ]);
-      return { place, photos: photos ?? [] };
+      let authorName: string | null = null;
+      if (place) {
+        const { data: author } = await supabase
+          .from("profiles")
+          .select("username")
+          .eq("id", place.author_id)
+          .maybeSingle();
+        authorName = author?.username ?? null;
+      }
+      return { place, photos: photos ?? [], authorName };
     },
   });
+
   const place = q.data?.place;
+
+  useEffect(() => {
+    if (!place || counted.current) return;
+    counted.current = true;
+    supabase
+      .rpc("increment_place_views", { _place_id: id })
+      .then(() => queryClient.invalidateQueries({ queryKey: ["place", id] }));
+  }, [place, id, queryClient]);
+
+  async function removePlace() {
+    if (!window.confirm("Na pewno usunąć to miejsce wraz ze zdjęciami?")) return;
+    try {
+      await deletePlace({ data: { placeId: id } });
+      toast.success("Miejsce usunięte");
+      navigate({ to: "/" });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Błąd usuwania");
+    }
+  }
+
+  async function removePhoto(photoId: string) {
+    if (!window.confirm("Usunąć to zdjęcie?")) return;
+    try {
+      await deletePhoto({ data: { photoId } });
+      toast.success("Zdjęcie usunięte");
+      queryClient.invalidateQueries({ queryKey: ["place", id] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Błąd usuwania");
+    }
+  }
+
   return (
     <PageShell>
       {q.isLoading ? (
@@ -40,17 +92,56 @@ function PlacePage() {
         <p className="text-muted-foreground">Nie znaleziono miejsca.</p>
       ) : (
         <div className="space-y-4">
-          <h1 className="stencil text-3xl">{place.title}</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="stencil text-3xl">{place.title}</h1>
+            <span className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Eye className="h-4 w-4" /> {place.views_count}
+            </span>
+            {me.isStaff ? (
+              <Button size="sm" variant="destructive" className="ml-auto" onClick={removePlace}>
+                <Trash2 className="h-4 w-4" /> Usuń miejsce
+              </Button>
+            ) : null}
+          </div>
+
+          <p className="text-sm text-muted-foreground">
+            Dodał{" "}
+            <Link to="/profil/$id" params={{ id: place.author_id }} className="text-primary hover:underline">
+              {q.data?.authorName ?? "użytkownik"}
+            </Link>{" "}
+            · {formatDateTime(place.created_at)}
+            {place.city ? ` · ${place.city}` : ""}
+          </p>
+
           {place.status !== "approved" ? (
-            <p className="text-sm text-warning">Oczekuje na zatwierdzenie przez moderatora.</p>
+            <p className="text-sm text-warning">
+              {place.status === "pending"
+                ? "Oczekuje na zatwierdzenie przez moderatora."
+                : `Odrzucone${place.reject_reason ? `: ${place.reject_reason}` : ""}`}
+            </p>
           ) : null}
+
           <p className="whitespace-pre-wrap">{place.description}</p>
+
           {place.dangers.length ? (
             <p className="text-sm text-destructive">Zagrożenia: {place.dangers.join(", ")}</p>
           ) : null}
+
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {q.data?.photos.map((p) => (
-              <img key={p.id} src={photoUrl(p.path)} alt={place.title} className="rounded-md" />
+              <div key={p.id} className="group relative">
+                <img src={photoUrl(p.path)} alt={place.title} className="rounded-md" />
+                {me.isStaff ? (
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    className="absolute right-2 top-2 opacity-0 transition-opacity group-hover:opacity-100"
+                    onClick={() => removePhoto(p.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                ) : null}
+              </div>
             ))}
           </div>
         </div>
