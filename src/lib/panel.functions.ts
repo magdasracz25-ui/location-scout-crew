@@ -1,0 +1,158 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { OWNER_LOGIN_ALIASES } from "@/lib/urbex";
+
+export const moderatePlace = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z
+      .object({
+        placeId: z.string().uuid(),
+        action: z.enum(["approve", "reject"]),
+        reason: z.string().max(500).optional(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { assertStaff } = await import("./admin.server");
+    await assertStaff(context.supabase, context.userId);
+    const { error } = await context.supabase
+      .from("places")
+      .update({
+        status: data.action === "approve" ? "approved" : "rejected",
+        reject_reason: data.action === "reject" ? (data.reason ?? null) : null,
+        reviewed_by: context.userId,
+      })
+      .eq("id", data.placeId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const deletePlace = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ placeId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { assertStaff, getAdminClient } = await import("./admin.server");
+    await assertStaff(context.supabase, context.userId);
+    const admin = await getAdminClient();
+
+    const { data: photos } = await admin.from("place_photos").select("path").eq("place_id", data.placeId);
+    if (photos?.length) {
+      await admin.storage.from("urbex").remove(photos.map((p) => p.path));
+    }
+    const { error } = await admin.from("places").delete().eq("id", data.placeId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const deletePhoto = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ photoId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { assertStaff, getAdminClient } = await import("./admin.server");
+    await assertStaff(context.supabase, context.userId);
+    const admin = await getAdminClient();
+
+    const { data: photo, error: readError } = await admin
+      .from("place_photos")
+      .select("path")
+      .eq("id", data.photoId)
+      .maybeSingle();
+    if (readError) throw new Error(readError.message);
+    if (!photo) throw new Error("Nie znaleziono zdjęcia.");
+
+    await admin.storage.from("urbex").remove([photo.path]);
+    const { error } = await admin.from("place_photos").delete().eq("id", data.photoId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const updateMyProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z
+      .object({
+        username: z.string().trim().min(3).max(30),
+        bio: z.string().max(500).optional(),
+        tiktok: z.string().max(50).optional(),
+        discord: z.string().max(50).optional(),
+        telegram: z.string().max(50).optional(),
+        instagram: z.string().max(50).optional(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    if (OWNER_LOGIN_ALIASES.some((a) => a.toLowerCase() === data.username.toLowerCase())) {
+      throw new Error("Ta nazwa jest zarezerwowana.");
+    }
+    const { error } = await context.supabase
+      .from("profiles")
+      .update({
+        username: data.username,
+        bio: data.bio ?? "",
+        tiktok: data.tiktok ?? "",
+        discord: data.discord ?? "",
+        telegram: data.telegram ?? "",
+        instagram: data.instagram ?? "",
+      })
+      .eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const createBanRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z
+      .object({ targetUserId: z.string().uuid(), reason: z.string().trim().min(3).max(500) })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { assertStaff } = await import("./admin.server");
+    await assertStaff(context.supabase, context.userId);
+    const { error } = await context.supabase.from("ban_requests").insert({
+      requested_by: context.userId,
+      target_user_id: data.targetUserId,
+      reason: data.reason,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const resolveBanRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z
+      .object({ requestId: z.string().uuid(), action: z.enum(["accept", "reject"]) })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { assertOwner, getAdminClient } = await import("./admin.server");
+    await assertOwner(context.supabase, context.userId);
+    const admin = await getAdminClient();
+
+    const { data: req, error: readError } = await admin
+      .from("ban_requests")
+      .select("target_user_id, status")
+      .eq("id", data.requestId)
+      .maybeSingle();
+    if (readError) throw new Error(readError.message);
+    if (!req || req.status !== "pending") throw new Error("Wniosek został już rozpatrzony.");
+
+    const { error } = await admin
+      .from("ban_requests")
+      .update({ status: data.action === "accept" ? "accepted" : "rejected" })
+      .eq("id", data.requestId);
+    if (error) throw new Error(error.message);
+
+    if (data.action === "accept") {
+      const { error: banError } = await admin
+        .from("profiles")
+        .update({ banned: true })
+        .eq("id", req.target_user_id);
+      if (banError) throw new Error(banError.message);
+    }
+    return { ok: true };
+  });
