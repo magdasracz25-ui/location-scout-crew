@@ -38,7 +38,7 @@ function AuthPage() {
     setBusy(true);
     try {
       let email = login.trim();
-      if (email.toLowerCase() === OWNER_LOGIN.toLowerCase()) {
+      if (OWNER_LOGIN_ALIASES.some((alias) => alias.toLowerCase() === email.toLowerCase())) {
         await ensureOwner();
         email = OWNER_EMAIL;
       }
@@ -59,7 +59,7 @@ function AuthPage() {
       toast.error("Nazwa użytkownika musi mieć min. 3 znaki");
       return;
     }
-    if (reg.username.trim().toLowerCase() === OWNER_LOGIN.toLowerCase()) {
+    if (OWNER_LOGIN_ALIASES.some((alias) => alias.toLowerCase() === reg.username.trim().toLowerCase())) {
       toast.error("Ta nazwa jest zarezerwowana");
       return;
     }
