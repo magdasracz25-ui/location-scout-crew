@@ -2,9 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Award, Eye, MessageSquare, Pencil, Send } from "lucide-react";
+import { Eye, MessageSquare, Pencil, Send, UserRound } from "lucide-react";
 
 import { PageShell } from "@/components/SignInPrompt";
+import { BadgeIcon } from "@/components/BadgeIcon";
+import { BadgeManager } from "@/components/BadgeManager";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,7 +20,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { setUserBadge, setUserBanned, setUserRole } from "@/lib/admin.functions";
+import { setUserBanned, setUserRole } from "@/lib/admin.functions";
+import { profileMediaUrl, uploadProfileMedia } from "@/lib/data";
 import { createBanRequest, updateMyProfile } from "@/lib/panel.functions";
 import { formatDateTime } from "@/lib/urbex";
 
@@ -43,6 +46,9 @@ function ProfilePage() {
   const isOwn = me.userId === id;
 
   const [editOpen, setEditOpen] = useState(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     username: "",
     bio: "",
@@ -67,7 +73,7 @@ function ProfilePage() {
       ] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
         supabase.from("leaderboard").select("*").eq("user_id", id).maybeSingle(),
-        supabase.from("user_badges").select("badge_id, badges(name, description)").eq("user_id", id),
+        supabase.from("user_badges").select("badge_id, badges(name, description, icon)").eq("user_id", id),
         supabase.from("places").select("*").eq("author_id", id).order("created_at", { ascending: false }),
         supabase
           .from("comments")
@@ -90,15 +96,6 @@ function ProfilePage() {
     },
   });
 
-  const allBadges = useQuery({
-    queryKey: ["all-badges"],
-    enabled: me.isOwner,
-    queryFn: async () => {
-      const { data } = await supabase.from("badges").select("*").order("name");
-      return data ?? [];
-    },
-  });
-
   const p = q.data?.profile;
 
   function refresh() {
@@ -117,16 +114,24 @@ function ProfilePage() {
       instagram: p.instagram ?? "",
     });
     setEditOpen(true);
+    setAvatarFile(null);
+    setBannerFile(null);
   }
 
   async function saveProfile() {
+    if (!me.userId) return;
+    setSaving(true);
     try {
-      await updateMyProfile({ data: form });
+      const avatarPath = avatarFile ? await uploadProfileMedia(me.userId, "avatar", avatarFile) : undefined;
+      const bannerPath = bannerFile ? await uploadProfileMedia(me.userId, "banner", bannerFile) : undefined;
+      await updateMyProfile({ data: { ...form, avatar_url: avatarPath, banner_path: bannerPath } });
       toast.success("Profil zapisany");
       setEditOpen(false);
       refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Błąd zapisu");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -147,16 +152,6 @@ function ProfilePage() {
     try {
       await setUserRole({ data: { userId: id, role: "admin", action: hasAdmin ? "revoke" : "grant" } });
       toast.success(hasAdmin ? "Odebrano rolę admina" : "Nadano rolę admina");
-      refresh();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Błąd");
-    }
-  }
-
-  async function toggleBadge(badgeId: string, has: boolean) {
-    try {
-      await setUserBadge({ data: { userId: id, badgeId, action: has ? "revoke" : "grant" } });
-      toast.success(has ? "Odebrano odznakę" : "Nadano odznakę");
       refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Błąd");
@@ -218,9 +213,13 @@ function ProfilePage() {
   return (
     <PageShell>
       <div className="space-y-6">
-        <div className="panel space-y-3 p-6">
+        <section className="space-y-4">
+          {p.banner_path ? <img src={profileMediaUrl(p.banner_path)} alt={`Baner profilu ${p.username}`} className="aspect-[3/1] w-full rounded-md object-cover" /> : null}
+          <div className="flex items-center gap-4">
+            {p.avatar_url ? <img src={profileMediaUrl(p.avatar_url)} alt={`Zdjęcie profilowe ${p.username}`} className="h-20 w-20 shrink-0 rounded-full border-2 border-border object-cover" /> : <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-muted"><UserRound className="h-9 w-9 text-muted-foreground" /></div>}
+            <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="stencil text-3xl">{p.username}</h1>
+            <h1 className="stencil break-words text-3xl">{p.username}</h1>
             {hasOwner ? (
               <span className="rounded-sm bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                 Właściciel
@@ -238,6 +237,8 @@ function ProfilePage() {
                 <Pencil className="h-4 w-4" /> Edytuj profil
               </Button>
             ) : null}
+          </div>
+            </div>
           </div>
           {p.bio ? <p className="text-sm text-muted-foreground">{p.bio}</p> : null}
 
@@ -265,12 +266,12 @@ function ProfilePage() {
                   title={b.badges?.description ?? ""}
                   className="flex items-center gap-1 rounded-sm bg-secondary px-2 py-1 text-xs"
                 >
-                  <Award className="h-3.5 w-3.5 text-primary" /> {b.badges?.name}
+                  <BadgeIcon icon={b.badges?.icon} className="h-3.5 w-3.5 text-primary" /> {b.badges?.name}
                 </span>
               ))}
             </div>
           ) : null}
-        </div>
+        </section>
 
         {!isOwn && me.userId ? (
           <div className="panel flex flex-wrap items-center gap-2 p-4">
@@ -297,20 +298,10 @@ function ProfilePage() {
                 {p.banned ? "Odbanuj" : "Zbanuj"}
               </Button>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {allBadges.data?.map((b) => (
-                <Button
-                  key={b.id}
-                  size="sm"
-                  variant={ownedBadgeIds.has(b.id) ? "default" : "outline"}
-                  onClick={() => toggleBadge(b.id, ownedBadgeIds.has(b.id))}
-                >
-                  <Award className="h-3.5 w-3.5" /> {b.name}
-                </Button>
-              ))}
-            </div>
           </div>
         ) : null}
+
+        {me.isOwner ? <BadgeManager userId={id} ownedBadgeIds={ownedBadgeIds} onChange={refresh} /> : null}
 
         {me.isStaff && !me.isOwner && !isOwn && !hasOwner && !hasAdmin ? (
           <div className="panel flex flex-wrap items-center gap-2 p-4">
@@ -381,14 +372,17 @@ function ProfilePage() {
         <DialogTrigger asChild>
           <span className="hidden" />
         </DialogTrigger>
-        <DialogContent>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edytuj profil</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
+            <div className="space-y-1.5"><Label htmlFor="profile-avatar">Zdjęcie profilowe</Label><Input id="profile-avatar" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAvatarFile(e.target.files?.[0] ?? null)} /></div>
+            <div className="space-y-1.5"><Label htmlFor="profile-banner">Baner profilu</Label><Input id="profile-banner" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setBannerFile(e.target.files?.[0] ?? null)} /></div>
             <div className="space-y-1.5">
-              <Label>Nazwa użytkownika</Label>
+              <Label htmlFor="profile-username">Nazwa użytkownika</Label>
               <Input
+                id="profile-username"
                 value={form.username}
                 maxLength={30}
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
@@ -436,8 +430,8 @@ function ProfilePage() {
                 />
               </div>
             </div>
-            <Button className="w-full" onClick={saveProfile}>
-              Zapisz zmiany
+            <Button className="w-full" disabled={saving} onClick={saveProfile}>
+              {saving ? "Zapisywanie…" : "Zapisz zmiany"}
             </Button>
           </div>
         </DialogContent>
