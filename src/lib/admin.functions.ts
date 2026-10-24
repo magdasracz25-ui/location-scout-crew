@@ -2,6 +2,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { badgeSchema } from "@/lib/community-rules";
+
+export const createBadge = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => badgeSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const { assertOwner, getAdminClient } = await import("./admin.server");
+    await assertOwner(context.supabase, context.userId);
+    const admin = await getAdminClient();
+    const { data: badge, error } = await admin.from("badges").insert(data).select("id").single();
+    if (error) throw new Error(error.code === "23505" ? "Odznaka o tej nazwie już istnieje." : error.message);
+    return badge;
+  });
 
 export const ensureOwner = createServerFn({ method: "POST" }).handler(async () => {
   const { ensureOwnerAccount } = await import("./admin.server");

@@ -80,12 +80,21 @@ export const updateMyProfile = createServerFn({ method: "POST" })
         discord: z.string().max(50).optional(),
         telegram: z.string().max(50).optional(),
         instagram: z.string().max(50).optional(),
+        avatar_url: z.string().nullable().optional(),
+        banner_path: z.string().nullable().optional(),
       })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
     if (OWNER_LOGIN_ALIASES.some((a) => a.toLowerCase() === data.username.toLowerCase())) {
-      throw new Error("Ta nazwa jest zarezerwowana.");
+      const { assertOwner } = await import("./admin.server");
+      await assertOwner(context.supabase, context.userId);
+    }
+    for (const [kind, path] of [["avatar", data.avatar_url], ["banner", data.banner_path]] as const) {
+      if (!path) continue;
+      if (!path.startsWith(`${context.userId}/${kind}/`) || !/^[a-f0-9-]{36}\/(avatar|banner)\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(path)) throw new Error("Nieprawidłowy plik profilu.");
+      const { data: image, error } = await context.supabase.storage.from("profile-media").download(path);
+      if (error || !image || image.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(image.type)) throw new Error("Wybierz zdjęcie JPG, PNG lub WebP do 5 MB.");
     }
     const { error } = await context.supabase
       .from("profiles")
@@ -96,6 +105,8 @@ export const updateMyProfile = createServerFn({ method: "POST" })
         discord: data.discord ?? "",
         telegram: data.telegram ?? "",
         instagram: data.instagram ?? "",
+        ...(data.avatar_url !== undefined ? { avatar_url: data.avatar_url } : {}),
+        ...(data.banner_path !== undefined ? { banner_path: data.banner_path } : {}),
       })
       .eq("id", context.userId);
     if (error) throw new Error(error.message);

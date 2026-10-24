@@ -2,6 +2,23 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type MiniProfile = { id: string; username: string; avatar_url: string | null };
 
+export function profileMediaUrl(path: string | null | undefined) {
+  if (!path) return undefined;
+  return path.startsWith("https://") ? path : `/api/public/profile-media/${path}`;
+}
+
+export async function uploadProfileMedia(userId: string, kind: "avatar" | "banner", file: File) {
+  const extensions: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+  const extension = extensions[file.type];
+  if (!extension || file.size > 5 * 1024 * 1024) throw new Error("Wybierz zdjęcie JPG, PNG lub WebP do 5 MB.");
+  const image = await createImageBitmap(file);
+  image.close();
+  const path = `${userId}/${kind}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage.from("profile-media").upload(path, file, { contentType: file.type });
+  if (error) throw new Error(error.message);
+  return path;
+}
+
 export async function fetchProfiles(ids: string[]): Promise<Record<string, MiniProfile>> {
   const unique = Array.from(new Set(ids.filter(Boolean)));
   if (!unique.length) return {};

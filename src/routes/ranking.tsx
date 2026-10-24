@@ -40,7 +40,7 @@ function RankingPage() {
         <Trophy className="h-7 w-7 text-gold" /> Ranking
       </h1>
       <p className="mb-6 text-sm text-muted-foreground">
-        10 pkt za zatwierdzone miejsce, 2 pkt za każde zdjęcie.
+        10 pkt za miejsce · 2 pkt za zdjęcie · 10 pkt za komentarz · 5 pkt za wyświetlenie Twojego miejsca.
       </p>
       <div className="panel overflow-hidden">
         <table className="w-full text-sm">
@@ -59,11 +59,11 @@ function RankingPage() {
                 <td colSpan={5} className="p-4 text-muted-foreground">Ładowanie…</td>
               </tr>
             ) : (
-              (data ?? []).map((row, i) => (
+              (data ?? []).filter((row) => row.user_id).map((row, i) => (
                 <tr key={row.user_id} className="border-t border-border">
                   <td className="stencil p-3 text-primary">{i + 1}</td>
                   <td className="p-3">
-                    <Link to="/profil/$id" params={{ id: row.user_id! }} className="hover:text-primary">
+                    <Link to="/profil/$id" params={{ id: row.user_id ?? "" }} className="hover:text-primary">
                       {row.username}
                     </Link>
                   </td>
