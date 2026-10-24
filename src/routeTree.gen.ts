@@ -19,6 +19,7 @@ import { Route as AuthenticatedSkrzynkaRouteImport } from './routes/_authenticat
 import { Route as MiejsceIdRouteImport } from './routes/miejsce.$id'
 import { Route as ProfilIdRouteImport } from './routes/profil.$id'
 import { Route as ApiPublicPhotoSplatRouteImport } from './routes/api/public/photo/$'
+import { Route as ApiPublicProfileMediaSplatRouteImport } from './routes/api/public/profile-media/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -69,6 +70,12 @@ const ApiPublicPhotoSplatRoute = ApiPublicPhotoSplatRouteImport.update({
   path: '/api/public/photo/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicProfileMediaSplatRoute =
+  ApiPublicProfileMediaSplatRouteImport.update({
+    id: '/api/public/profile-media/$',
+    path: '/api/public/profile-media/$',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/miejsce/$id': typeof MiejsceIdRoute
   '/profil/$id': typeof ProfilIdRoute
   '/api/public/photo/$': typeof ApiPublicPhotoSplatRoute
+  '/api/public/profile-media/$': typeof ApiPublicProfileMediaSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,6 +99,7 @@ export interface FileRoutesByTo {
   '/miejsce/$id': typeof MiejsceIdRoute
   '/profil/$id': typeof ProfilIdRoute
   '/api/public/photo/$': typeof ApiPublicPhotoSplatRoute
+  '/api/public/profile-media/$': typeof ApiPublicProfileMediaSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,6 +113,7 @@ export interface FileRoutesById {
   '/miejsce/$id': typeof MiejsceIdRoute
   '/profil/$id': typeof ProfilIdRoute
   '/api/public/photo/$': typeof ApiPublicPhotoSplatRoute
+  '/api/public/profile-media/$': typeof ApiPublicProfileMediaSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/miejsce/$id'
     | '/profil/$id'
     | '/api/public/photo/$'
+    | '/api/public/profile-media/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/miejsce/$id'
     | '/profil/$id'
     | '/api/public/photo/$'
+    | '/api/public/profile-media/$'
   id:
     | '__root__'
     | '/'
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
     | '/miejsce/$id'
     | '/profil/$id'
     | '/api/public/photo/$'
+    | '/api/public/profile-media/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -150,6 +163,7 @@ export interface RootRouteChildren {
   MiejsceIdRoute: typeof MiejsceIdRoute
   ProfilIdRoute: typeof ProfilIdRoute
   ApiPublicPhotoSplatRoute: typeof ApiPublicPhotoSplatRoute
+  ApiPublicProfileMediaSplatRoute: typeof ApiPublicProfileMediaSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -224,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPhotoSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/profile-media/$': {
+      id: '/api/public/profile-media/$'
+      path: '/api/public/profile-media/$'
+      fullPath: '/api/public/profile-media/$'
+      preLoaderRoute: typeof ApiPublicProfileMediaSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -250,6 +271,7 @@ const rootRouteChildren: RootRouteChildren = {
   MiejsceIdRoute: MiejsceIdRoute,
   ProfilIdRoute: ProfilIdRoute,
   ApiPublicPhotoSplatRoute: ApiPublicPhotoSplatRoute,
+  ApiPublicProfileMediaSplatRoute: ApiPublicProfileMediaSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

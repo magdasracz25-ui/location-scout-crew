@@ -1,0 +1,5 @@
+- [ ] Profile photo and banner uploads
+- [ ] Google/Apple sign-in and neutral login label
+- [ ] Owner-created badges awarded to any profile
+- [ ] Comment +10, object view +5, and 1–10 ratings
+- [ ] Verify real signed-in flows and database rules

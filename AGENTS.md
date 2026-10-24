@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Profile photos and banners use the private profile-media bucket and a public proxy restricted to referenced profile paths, so public profile images never expose unreferenced uploads.
+- Ratings use one RLS-protected row per place and user; the leaderboard computes rewards from persisted approved-place activity, so clients cannot award themselves points.
+- Custom badge creation and assignment must pass server-side owner validation; badge definitions are shared across all profiles.
