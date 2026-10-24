@@ -165,6 +165,38 @@ export type Database = {
           },
         ]
       }
+      place_ratings: {
+        Row: {
+          created_at: string
+          id: string
+          place_id: string
+          rating: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          place_id: string
+          rating: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          place_id?: string
+          rating?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "place_ratings_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       places: {
         Row: {
           author_id: string
@@ -217,6 +249,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           banned: boolean
+          banner_path: string | null
           bio: string | null
           created_at: string
           discord: string | null
@@ -229,6 +262,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           banned?: boolean
+          banner_path?: string | null
           bio?: string | null
           created_at?: string
           discord?: string | null
@@ -241,6 +275,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           banned?: boolean
+          banner_path?: string | null
           bio?: string | null
           created_at?: string
           discord?: string | null
@@ -320,6 +355,15 @@ export type Database = {
       }
     }
     Functions: {
+      community_score: {
+        Args: {
+          _comments: number
+          _photos: number
+          _places: number
+          _views: number
+        }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
