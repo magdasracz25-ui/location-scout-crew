@@ -9,6 +9,7 @@ export const Route = createFileRoute("/api/public/profile-media/$")({
           return new Response("Not found", { status: 404 });
         }
         const userId = path.split("/")[0];
+        if (!userId) return new Response("Not found", { status: 404 });
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: profile } = await supabaseAdmin.from("profiles").select("avatar_url, banner_path").eq("id", userId).maybeSingle();
         if (!profile || (profile.avatar_url !== path && profile.banner_path !== path)) {
