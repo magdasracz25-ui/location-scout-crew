@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Eye, Trash2 } from "lucide-react";
 
 import { PageShell } from "@/components/SignInPrompt";
+import { PlaceCommunity } from "@/components/PlaceCommunity";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,7 +31,7 @@ function PlacePage() {
   const me = useMe();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const counted = useRef(false);
+  const counted = useRef<string | null>(null);
 
   const q = useQuery({
     queryKey: ["place", id],
@@ -55,11 +56,16 @@ function PlacePage() {
   const place = q.data?.place;
 
   useEffect(() => {
-    if (!place || counted.current) return;
-    counted.current = true;
+    if (!place || place.status !== "approved" || counted.current === id) return;
+    counted.current = id;
     supabase
       .rpc("increment_place_views", { _place_id: id })
-      .then(() => queryClient.invalidateQueries({ queryKey: ["place", id] }));
+      .then(({ error }) => {
+        if (error) { counted.current = null; return; }
+        queryClient.invalidateQueries({ queryKey: ["place", id] });
+        queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+        queryClient.invalidateQueries({ queryKey: ["profile"] });
+      });
   }, [place, id, queryClient]);
 
   async function removePlace() {
@@ -144,6 +150,7 @@ function PlacePage() {
               </div>
             ))}
           </div>
+          {place.status === "approved" ? <PlaceCommunity placeId={id} /> : null}
         </div>
       )}
     </PageShell>
