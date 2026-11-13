@@ -15,6 +15,13 @@
       "when": 1792865980914,
       "tag": "0001_profile_media_ratings_and_community_points",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794579369174,
+      "tag": "0002_restrict_profile_media_read",
+      "breakpoints": true
     }
   ]
 }
