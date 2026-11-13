@@ -89,13 +89,53 @@ export const setUserBadge = createServerFn({ method: "POST" })
 export const setUserBanned = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) =>
-    z.object({ userId: z.string().uuid(), banned: z.boolean() }).parse(data),
+    z.object({
+      userId: z.string().uuid(),
+      banned: z.boolean(),
+      reason: z.string().trim().max(500).optional(),
+      durationMinutes: z.number().int().positive().max(5_256_000).nullable().optional(),
+    }).parse(data),
   )
+  .handler(async ({ data, context }) => {
+    const { assertOwner, applyBan } = await import("./admin.server");
+    await assertOwner(context.supabase, context.userId);
+    if (data.userId === context.userId) throw new Error("Nie możesz zbanować siebie.");
+    await applyBan(data.userId, data.banned, data.reason || null, data.durationMinutes ?? null);
+    return { ok: true };
+  });
+
+export const deleteUserAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ userId: z.string().uuid() }).parse(data))
   .handler(async ({ data, context }) => {
     const { assertOwner, getAdminClient } = await import("./admin.server");
     await assertOwner(context.supabase, context.userId);
+    if (data.userId === context.userId) throw new Error("Nie możesz usunąć własnego konta.");
     const admin = await getAdminClient();
-    const { error } = await admin.from("profiles").update({ banned: data.banned }).eq("id", data.userId);
+    const { data: isOwner } = await admin.from("user_roles").select("id").eq("user_id", data.userId).eq("role", "owner").maybeSingle();
+    if (isOwner) throw new Error("Nie można usunąć konta właściciela.");
+    const { error } = await admin.auth.admin.deleteUser(data.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+/** Public: returns ban reason for a login e-mail only when that account is actively banned. */
+export const getBanInfo = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => z.object({ email: z.string().trim().email().max(320) }).parse(data))
+  .handler(async ({ data }) => {
+    const { getAdminClient } = await import("./admin.server");
+    const admin = await getAdminClient();
+    const email = data.email.toLowerCase();
+    for (let page = 1; page <= 20; page++) {
+      const { data: list, error } = await admin.auth.admin.listUsers({ page, perPage: 500 });
+      if (error) return null;
+      const user = list.users.find((u) => u.email?.toLowerCase() === email);
+      if (user) {
+        const { data: p } = await admin.from("profiles").select("banned, ban_reason, banned_until").eq("id", user.id).maybeSingle();
+        if (!p?.banned || (p.banned_until && new Date(p.banned_until).getTime() <= Date.now())) return null;
+        return { reason: p.ban_reason, until: p.banned_until };
+      }
+      if (list.users.length < 500) break;
+    }
+    return null;
   });

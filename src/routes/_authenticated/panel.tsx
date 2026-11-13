@@ -10,7 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { setUserBanned, setUserRole } from "@/lib/admin.functions";
+import { deleteUserAccount, setUserBanned, setUserRole } from "@/lib/admin.functions";
+import { BanDialog } from "@/components/BanDialog";
+import { isBanActive } from "@/lib/urbex";
 import { createBanRequest, moderatePlace, resolveBanRequest } from "@/lib/panel.functions";
 import { formatDateTime } from "@/lib/urbex";
 
@@ -32,6 +34,7 @@ type ProfileRow = {
   id: string;
   username: string;
   banned: boolean;
+  banned_until: string | null;
   created_at: string;
 };
 
@@ -66,7 +69,7 @@ function PanelPage() {
     enabled: isStaff,
     queryFn: async () => {
       const [{ data: profiles, error }, { data: roles }] = await Promise.all([
-        supabase.from("profiles").select("id, username, banned, created_at").order("created_at"),
+        supabase.from("profiles").select("id, username, banned, banned_until, created_at").order("created_at"),
         supabase.from("user_roles").select("user_id, role"),
       ]);
       if (error) throw new Error(error.message);
@@ -124,10 +127,21 @@ function PanelPage() {
     }
   }
 
-  async function toggleBan(userId: string, banned: boolean) {
+  async function removeAccount(userId: string, username: string) {
+    if (!window.confirm(`Usunąć konto ${username}? Zostaną usunięte też jego miejsca, zdjęcia i komentarze.`)) return;
     try {
-      await setUserBanned({ data: { userId, banned: !banned } });
-      toast.success(banned ? "Odbanowano użytkownika" : "Zbanowano użytkownika");
+      await deleteUserAccount({ data: { userId } });
+      toast.success("Konto usunięte");
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Błąd");
+    }
+  }
+
+  async function unban(userId: string) {
+    try {
+      await setUserBanned({ data: { userId, banned: false } });
+      toast.success("Odbanowano użytkownika");
       refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Błąd");
@@ -243,7 +257,7 @@ function PanelPage() {
                 </Link>
                 <span className="text-xs text-muted-foreground">
                   {hasOwner ? "właściciel" : hasAdmin ? "admin" : "użytkownik"}
-                  {u.banned ? " · ZBANOWANY" : ""}
+                  {isBanActive(u) ? " · ZBANOWANY" : ""}
                 </span>
                 <span className="ml-auto flex flex-wrap items-center gap-2">
                   {isOwner && !hasOwner ? (
@@ -251,9 +265,12 @@ function PanelPage() {
                       <Button size="sm" variant="outline" onClick={() => toggleAdmin(u.id, hasAdmin)}>
                         {hasAdmin ? "Odbierz admina" : "Nadaj admina"}
                       </Button>
-                      <Button size="sm" variant="destructive" onClick={() => toggleBan(u.id, u.banned)}>
-                        {u.banned ? "Odbanuj" : "Zbanuj"}
-                      </Button>
+                      {isBanActive(u) ? (
+                        <Button size="sm" variant="outline" onClick={() => unban(u.id)}>Odbanuj</Button>
+                      ) : (
+                        <BanDialog userId={u.id} username={u.username} onDone={refresh} />
+                      )}
+                      <Button size="sm" variant="destructive" onClick={() => removeAccount(u.id, u.username)}>Usuń konto</Button>
                     </>
                   ) : null}
                   {!isOwner && !hasOwner && !hasAdmin ? (

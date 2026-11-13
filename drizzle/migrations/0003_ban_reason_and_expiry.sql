@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS ban_reason text, ADD COLUMN IF NOT EXISTS banned_until timestamptz;

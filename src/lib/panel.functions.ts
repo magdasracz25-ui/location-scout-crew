@@ -146,7 +146,7 @@ export const resolveBanRequest = createServerFn({ method: "POST" })
 
     const { data: req, error: readError } = await admin
       .from("ban_requests")
-      .select("target_user_id, status")
+      .select("target_user_id, status, reason")
       .eq("id", data.requestId)
       .maybeSingle();
     if (readError) throw new Error(readError.message);
@@ -159,11 +159,8 @@ export const resolveBanRequest = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
 
     if (data.action === "accept") {
-      const { error: banError } = await admin
-        .from("profiles")
-        .update({ banned: true })
-        .eq("id", req.target_user_id);
-      if (banError) throw new Error(banError.message);
+      const { applyBan } = await import("./admin.server");
+      await applyBan(req.target_user_id, true, req.reason, null);
     }
     return { ok: true };
   });

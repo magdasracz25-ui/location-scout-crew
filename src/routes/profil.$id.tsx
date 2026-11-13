@@ -20,10 +20,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { setUserBanned, setUserRole } from "@/lib/admin.functions";
+import { deleteUserAccount, setUserBanned, setUserRole } from "@/lib/admin.functions";
+import { BanDialog } from "@/components/BanDialog";
+import { useNavigate } from "@tanstack/react-router";
 import { profileMediaUrl, uploadProfileMedia } from "@/lib/data";
 import { createBanRequest, updateMyProfile } from "@/lib/panel.functions";
-import { formatDateTime } from "@/lib/urbex";
+import { formatDateTime, isBanActive } from "@/lib/urbex";
 
 export const Route = createFileRoute("/profil/$id")({
   head: () => ({
@@ -44,6 +46,7 @@ function ProfilePage() {
   const me = useMe();
   const queryClient = useQueryClient();
   const isOwn = me.userId === id;
+  const navigate = useNavigate();
 
   const [editOpen, setEditOpen] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -161,9 +164,20 @@ function ProfilePage() {
   async function toggleBan() {
     if (!p) return;
     try {
-      await setUserBanned({ data: { userId: id, banned: !p.banned } });
-      toast.success(p.banned ? "Odbanowano" : "Zbanowano użytkownika");
+      await setUserBanned({ data: { userId: id, banned: false } });
+      toast.success("Odbanowano");
       refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Błąd");
+    }
+  }
+
+  async function removeAccount() {
+    if (!p || !window.confirm(`Usunąć konto ${p.username}? Zostaną usunięte też jego miejsca, zdjęcia i komentarze. Tego nie można cofnąć.`)) return;
+    try {
+      await deleteUserAccount({ data: { userId: id } });
+      toast.success("Konto usunięte");
+      navigate({ to: "/ranking" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Błąd");
     }
@@ -227,7 +241,7 @@ function ProfilePage() {
             ) : hasAdmin ? (
               <span className="rounded-sm bg-secondary px-2 py-0.5 text-xs font-semibold">Admin</span>
             ) : null}
-            {p.banned ? (
+            {isBanActive(p) ? (
               <span className="rounded-sm bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">
                 Zbanowany
               </span>
@@ -294,9 +308,12 @@ function ProfilePage() {
               <Button size="sm" variant="outline" onClick={() => toggleRole(hasAdmin)}>
                 {hasAdmin ? "Odbierz rolę admina" : "Nadaj rolę admina"}
               </Button>
-              <Button size="sm" variant="destructive" onClick={toggleBan}>
-                {p.banned ? "Odbanuj" : "Zbanuj"}
-              </Button>
+              {isBanActive(p) ? (
+                <Button size="sm" variant="outline" onClick={toggleBan}>Odbanuj</Button>
+              ) : (
+                <BanDialog userId={id} username={p.username} onDone={refresh} />
+              )}
+              <Button size="sm" variant="destructive" onClick={removeAccount}>Usuń konto</Button>
             </div>
           </div>
         ) : null}

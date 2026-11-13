@@ -3,6 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { isBanActive } from "@/lib/urbex";
 
 export type Role = "owner" | "admin" | "user";
 
@@ -48,6 +49,13 @@ export function useMe() {
       };
     },
   });
+
+  const prof = profile.data?.profile;
+  useEffect(() => {
+    if (!prof || !isBanActive(prof)) return;
+    sessionStorage.setItem("urbex-ban", JSON.stringify({ reason: prof.ban_reason, until: prof.banned_until }));
+    supabase.auth.signOut().then(() => { window.location.href = "/auth"; });
+  }, [prof]);
 
   const roles = profile.data?.roles ?? [];
   return {

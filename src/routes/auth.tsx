@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { PageShell } from "@/components/SignInPrompt";
@@ -9,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { ensureOwner } from "@/lib/admin.functions";
+import { ensureOwner, getBanInfo } from "@/lib/admin.functions";
+import { BanNotice } from "@/components/BanNotice";
 import { OWNER_EMAIL, OWNER_LOGIN, OWNER_LOGIN_ALIASES } from "@/lib/urbex";
 
 export const Route = createFileRoute("/auth")({
@@ -33,6 +34,12 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [reg, setReg] = useState({ username: "", email: "", password: "" });
   const [sent, setSent] = useState(false);
+  const [ban, setBan] = useState<{ reason: string | null; until: string | null } | null>(null);
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem("urbex-ban");
+    if (stored) { try { setBan(JSON.parse(stored)); } catch { /* ignore */ } sessionStorage.removeItem("urbex-ban"); }
+  }, []);
 
   async function socialLogin(provider: "google" | "apple") {
     setBusy(true);
@@ -58,7 +65,13 @@ function AuthPage() {
         await ensureOwner();
         email = OWNER_EMAIL;
       }
+      setBan(null);
       const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error && /banned/i.test(error.message)) {
+        const info = await getBanInfo({ data: { email } }).catch(() => null);
+        setBan(info ?? { reason: null, until: null });
+        return;
+      }
       if (error) throw error;
       toast.success("Zalogowano!");
       navigate({ to: "/" });
@@ -108,6 +121,7 @@ function AuthPage() {
         <h1 className="stencil mb-6 text-center text-3xl">
           Urbex <span className="text-primary">Polska</span>
         </h1>
+        {ban ? <BanNotice reason={ban.reason} until={ban.until} /> : null}
         <Tabs defaultValue="login" className="panel p-5">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="login">Logowanie</TabsTrigger>

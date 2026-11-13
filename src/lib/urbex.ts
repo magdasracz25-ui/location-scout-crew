@@ -38,3 +38,10 @@ export function formatDateTime(value: string) {
     minute: "2-digit",
   });
 }
+
+export const SUPPORT_DISCORD_URL = "https://discord.gg/DjCrNp5uDx";
+
+export function isBanActive(p: { banned?: boolean | null; banned_until?: string | null } | null | undefined, now = Date.now()) {
+  if (!p?.banned) return false;
+  return !p.banned_until || new Date(p.banned_until).getTime() > now;
+}
