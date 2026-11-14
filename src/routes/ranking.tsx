@@ -8,9 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/ranking")({
   head: () => ({
     meta: [
-      { title: "Ranking eksploratorów – Urbex Polska" },
-      { name: "description", content: "Ranking użytkowników Urbex Polska według dodanych miejsc i zdjęć." },
-      { property: "og:title", content: "Ranking eksploratorów – Urbex Polska" },
+      { title: "Ranking eksploratorów – NullZone" },
+      { name: "description", content: "Ranking użytkowników NullZone według dodanych miejsc i zdjęć." },
+      { property: "og:title", content: "Ranking eksploratorów – NullZone" },
       { property: "og:description", content: "Kto dodał najwięcej miejsc i zdjęć?" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

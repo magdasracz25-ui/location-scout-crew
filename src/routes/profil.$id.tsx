@@ -30,9 +30,9 @@ import { formatDateTime, isBanActive } from "@/lib/urbex";
 export const Route = createFileRoute("/profil/$id")({
   head: () => ({
     meta: [
-      { title: "Profil eksploratora – Urbex Polska" },
-      { name: "description", content: "Profil użytkownika Urbex Polska: odznaki, miejsca i zdjęcia." },
-      { property: "og:title", content: "Profil eksploratora – Urbex Polska" },
+      { title: "Profil eksploratora – NullZone" },
+      { name: "description", content: "Profil użytkownika NullZone: odznaki, miejsca i zdjęcia." },
+      { property: "og:title", content: "Profil eksploratora – NullZone" },
       { property: "og:description", content: "Odznaki, miejsca i pozycja w rankingu." },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary" },

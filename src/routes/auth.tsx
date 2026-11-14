@@ -2,6 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import logoAsset from "@/assets/nullzone-logo.jpg.asset.json";
+
 import { PageShell } from "@/components/SignInPrompt";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,10 +18,10 @@ import { OWNER_EMAIL, OWNER_LOGIN, OWNER_LOGIN_ALIASES } from "@/lib/urbex";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Logowanie i rejestracja – Urbex Polska" },
-      { name: "description", content: "Załóż konto w Urbex Polska, aby dodawać miejsca i komentarze." },
-      { property: "og:title", content: "Logowanie i rejestracja – Urbex Polska" },
-      { property: "og:description", content: "Dołącz do społeczności eksploratorów Urbex Polska." },
+      { title: "Logowanie i rejestracja – NullZone" },
+      { name: "description", content: "Załóż konto w NullZone, aby dodawać miejsca i komentarze." },
+      { property: "og:title", content: "Logowanie i rejestracja – NullZone" },
+      { property: "og:description", content: "Dołącz do społeczności eksploratorów NullZone." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -118,9 +120,8 @@ function AuthPage() {
   return (
     <PageShell>
       <div className="mx-auto max-w-md">
-        <h1 className="stencil mb-6 text-center text-3xl">
-          Urbex <span className="text-primary">Polska</span>
-        </h1>
+        <img src={logoAsset.url} alt="Logo NullZone" width={144} height={144} className="mx-auto mb-4 h-36 w-36 rounded-sm object-contain" />
+        <h1 className="stencil mb-6 text-center text-3xl">NullZone</h1>
         {ban ? <BanNotice reason={ban.reason} until={ban.until} /> : null}
         <Tabs defaultValue="login" className="panel p-5">
           <TabsList className="grid w-full grid-cols-2">

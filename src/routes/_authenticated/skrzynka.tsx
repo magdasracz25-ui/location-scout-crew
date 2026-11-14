@@ -15,10 +15,10 @@ import { formatDateTime } from "@/lib/urbex";
 export const Route = createFileRoute("/_authenticated/skrzynka")({
   head: () => ({
     meta: [
-      { title: "Skrzynka wiadomości – Urbex Polska" },
+      { title: "Skrzynka wiadomości – NullZone" },
       { name: "description", content: "Twoje wiadomości od innych eksploratorów." },
-      { property: "og:title", content: "Skrzynka wiadomości – Urbex Polska" },
-      { property: "og:description", content: "Wiadomości użytkowników Urbex Polska." },
+      { property: "og:title", content: "Skrzynka wiadomości – NullZone" },
+      { property: "og:description", content: "Wiadomości użytkowników NullZone." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

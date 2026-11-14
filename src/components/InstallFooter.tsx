@@ -55,7 +55,7 @@ export function InstallFooter() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <img src="/icons/icon-192.png" alt="" width={48} height={48} className="h-12 w-12 rounded-md" />
-            <h2 className="text-xl">Urbex Polska na telefon</h2>
+            <h2 className="text-xl">NullZone na telefon</h2>
           </div>
           {installed ? (
             <span className="flex items-center gap-2 text-sm text-success"><Check className="h-4 w-4" /> Aplikacja zainstalowana</span>

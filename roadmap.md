@@ -4,3 +4,4 @@
 - [ ] Comment +10, object view +5, and 1–10 ratings
 - [ ] Verify real signed-in flows and database rules
 - [x] Add and verify iOS/Android home-screen installation from the page footer
+- [x] Rename the portal to NullZone and apply the supplied logo to the site and phone icons

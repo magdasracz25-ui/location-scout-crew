@@ -19,9 +19,9 @@ import { formatDateTime } from "@/lib/urbex";
 export const Route = createFileRoute("/_authenticated/panel")({
   head: () => ({
     meta: [
-      { title: "Panel moderacji – Urbex Polska" },
-      { name: "description", content: "Panel moderatorów Urbex Polska." },
-      { property: "og:title", content: "Panel moderacji – Urbex Polska" },
+      { title: "Panel moderacji – NullZone" },
+      { name: "description", content: "Panel moderatorów NullZone." },
+      { property: "og:title", content: "Panel moderacji – NullZone" },
       { property: "og:description", content: "Zatwierdzanie miejsc i zgłoszeń." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

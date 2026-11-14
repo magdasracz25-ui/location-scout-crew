@@ -18,9 +18,9 @@ import { DANGER_OPTIONS } from "@/lib/urbex";
 export const Route = createFileRoute("/_authenticated/dodaj")({
   head: () => ({
     meta: [
-      { title: "Dodaj miejsce – Urbex Polska" },
-      { name: "description", content: "Dodaj nowe opuszczone miejsce na mapę Urbex Polska." },
-      { property: "og:title", content: "Dodaj miejsce – Urbex Polska" },
+      { title: "Dodaj miejsce – NullZone" },
+      { name: "description", content: "Dodaj nowe opuszczone miejsce na mapę NullZone." },
+      { property: "og:title", content: "Dodaj miejsce – NullZone" },
       { property: "og:description", content: "Zaznacz miejsce na mapie, opisz je i dodaj zdjęcia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

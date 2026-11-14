@@ -15,9 +15,9 @@ import { formatDateTime, photoUrl } from "@/lib/urbex";
 export const Route = createFileRoute("/miejsce/$id")({
   head: () => ({
     meta: [
-      { title: "Miejsce – Urbex Polska" },
-      { name: "description", content: "Szczegóły opuszczonego miejsca na mapie Urbex Polska." },
-      { property: "og:title", content: "Miejsce – Urbex Polska" },
+      { title: "Miejsce – NullZone" },
+      { name: "description", content: "Szczegóły opuszczonego miejsca na mapie NullZone." },
+      { property: "og:title", content: "Miejsce – NullZone" },
       { property: "og:description", content: "Opis, zdjęcia i zagrożenia." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },

@@ -13,16 +13,16 @@ import { formatDate } from "@/lib/urbex";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Urbex Polska – mapa opuszczonych miejsc w Polsce" },
+      { title: "NullZone – mapa opuszczonych miejsc w Polsce" },
       {
         name: "description",
         content:
           "Przeglądaj mapę opuszczonych miejsc dodanych przez społeczność, sprawdzaj zagrożenia i dziel się zdjęciami.",
       },
-      { property: "og:title", content: "Urbex Polska – mapa opuszczonych miejsc w Polsce" },
+      { property: "og:title", content: "NullZone – mapa opuszczonych miejsc w Polsce" },
       {
         property: "og:description",
-        content: "Mapa opuszczonych miejsc dodanych przez społeczność Urbex Polska.",
+        content: "Mapa opuszczonych miejsc dodanych przez społeczność NullZone.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

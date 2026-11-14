@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Inbox, MapPin, Plus, Shield, Trophy, User } from "lucide-react";
+import { Inbox, Plus, Shield, Trophy, User } from "lucide-react";
+
+import logoAsset from "@/assets/nullzone-logo.jpg.asset.json";
 
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/useAuth";
@@ -21,12 +23,10 @@ export function Header() {
   return (
     <header className="sticky top-0 z-[500] border-b border-border bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4">
-        <Link to="/" className="mr-auto flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-sm bg-primary text-primary-foreground">
-            <MapPin className="h-5 w-5" />
-          </span>
+        <Link to="/" className="mr-auto flex shrink-0 items-center gap-2" aria-label="NullZone — mapa miejsc">
+          <img src={logoAsset.url} alt="Logo NullZone" width={48} height={48} className="h-12 w-12 shrink-0 rounded-sm object-contain" />
           <span className="stencil text-lg leading-none">
-            Urbex <span className="text-primary">Polska</span>
+            NullZone
           </span>
         </Link>
 
