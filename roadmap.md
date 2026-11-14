@@ -3,3 +3,4 @@
 - [ ] Owner-created badges awarded to any profile
 - [ ] Comment +10, object view +5, and 1–10 ratings
 - [ ] Verify real signed-in flows and database rules
+- [x] Add and verify iOS/Android home-screen installation from the page footer
