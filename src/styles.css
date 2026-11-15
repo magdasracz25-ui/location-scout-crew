@@ -190,3 +190,10 @@
 .urbex-pin[data-status="danger"] {
   background: var(--color-destructive);
 }
+
+@media (max-width: 767px) {
+  input, textarea, select { font-size: 16px !important; }
+  header { padding-top: env(safe-area-inset-top); }
+  footer { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  main { min-width: 0; }
+}

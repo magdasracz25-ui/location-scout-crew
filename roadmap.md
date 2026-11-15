@@ -1,3 +1,8 @@
+- [ ] Add places catalogue with name, province and place-type filters
+- [ ] Allow signed-in community photo uploads to approved places
+- [ ] Add bug/question reports and staff inbox
+- [ ] Add username search and safe clickable social links
+- [ ] Improve phone navigation and online data refresh; verify flows
 - [ ] Profile photo and banner uploads
 - [ ] Google/Apple sign-in and neutral login label
 - [ ] Owner-created badges awarded to any profile

@@ -26,6 +26,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { profileMediaUrl, uploadProfileMedia } from "@/lib/data";
 import { createBanRequest, updateMyProfile } from "@/lib/panel.functions";
 import { formatDateTime, isBanActive } from "@/lib/urbex";
+import { socialUrl } from "@/lib/catalogue";
 
 export const Route = createFileRoute("/profil/$id")({
   head: () => ({
@@ -259,9 +260,7 @@ function ProfilePage() {
           {socials.length ? (
             <div className="flex flex-wrap gap-2">
               {socials.map((s) => (
-                <span key={s.label} className="rounded-sm border border-border px-2 py-1 text-xs">
-                  {s.label}: <span className="font-semibold">{s.value}</span>
-                </span>
+                socialUrl(s.label, s.value) ? <a key={s.label} href={socialUrl(s.label, s.value)} target="_blank" rel="noopener noreferrer" className="max-w-full break-all rounded-sm border border-border px-2 py-2 text-sm text-primary hover:underline">{s.label}: {s.value} ↗</a> : <span key={s.label} className="max-w-full break-all px-2 py-2 text-sm">{s.label}: {s.value}</span>
               ))}
             </div>
           ) : null}
@@ -425,7 +424,7 @@ function ProfilePage() {
               <div className="space-y-1.5">
                 <Label>Discord</Label>
                 <Input
-                  placeholder="nick"
+                  placeholder="Link zaproszenia lub ID użytkownika"
                   value={form.discord}
                   onChange={(e) => setForm({ ...form, discord: e.target.value })}
                 />

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Inbox, Plus, Shield, Trophy, User } from "lucide-react";
+import { Inbox, Plus, Shield, Trophy, User, MapPin, Users, MessageSquare, Menu, LogOut } from "lucide-react";
+import { useState } from "react";
 
 import logoAsset from "@/assets/nullzone-logo.jpg.asset.json";
 
@@ -12,6 +13,7 @@ export function Header() {
   const { userId, profile, isStaff } = useMe();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -22,7 +24,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-[500] border-b border-border bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4">
         <Link to="/" className="mr-auto flex shrink-0 items-center gap-2" aria-label="NullZone — mapa miejsc">
           <img src={logoAsset.url} alt="Logo NullZone" width={48} height={48} className="h-12 w-12 shrink-0 rounded-sm object-contain" />
           <span className="stencil text-lg leading-none">
@@ -30,7 +32,11 @@ export function Header() {
           </span>
         </Link>
 
-        <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Główna nawigacja">
+        <Button asChild variant="ghost" size="sm"><Link to="/miejsca"><MapPin />Miejsca</Link></Button>
+        <Button asChild variant="ghost" size="sm"><Link to="/uzytkownicy"><Users />Użytkownicy</Link></Button>
+        <Button asChild variant="ghost" size="sm"><Link to="/zgloszenia"><MessageSquare />Zgłoszenia</Link></Button>
+        <Button asChild variant="ghost" size="sm">
           <Link to="/ranking">
             <Trophy className="h-4 w-4" /> Ranking
           </Link>
@@ -47,15 +53,15 @@ export function Header() {
         {userId ? (
           <>
             <Button asChild variant="ghost" size="sm">
-              <Link to="/skrzynka">
+              <Link to="/skrzynka" aria-label="Skrzynka">
                 <Inbox className="h-4 w-4" />
                 <span className="hidden sm:inline">Skrzynka</span>
               </Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
-              <Link to="/profil/$id" params={{ id: userId }}>
+              <Link to="/profil/$id" params={{ id: userId }} aria-label="Mój profil">
                 <User className="h-4 w-4" />
-                <span className="hidden sm:inline">{profile?.username ?? "Profil"}</span>
+                <span className="max-w-24 truncate">{profile?.username ?? "Profil"}</span>
               </Link>
             </Button>
             <Button asChild size="sm">
@@ -63,8 +69,8 @@ export function Header() {
                 <Plus className="h-4 w-4" /> Dodaj miejsce
               </Link>
             </Button>
-            <Button variant="outline" size="sm" onClick={signOut}>
-              Wyloguj
+            <Button variant="outline" size="icon" onClick={signOut} title="Wyloguj" aria-label="Wyloguj">
+              <LogOut />
             </Button>
           </>
         ) : (
@@ -72,7 +78,19 @@ export function Header() {
             <Link to="/auth">Zaloguj / Rejestracja</Link>
           </Button>
         )}
+        </nav>
+        <Button asChild size="sm" variant="outline" className="lg:hidden"><Link to="/miejsca"><MapPin />Miejsca</Link></Button>
+        <Button variant="ghost" size="icon" className="h-11 w-11 lg:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}><Menu /></Button>
       </div>
+      {open ? <nav aria-label="Menu telefonu" className="grid max-h-[70dvh] grid-cols-2 gap-2 overflow-y-auto border-t border-border p-3 lg:hidden" onClick={() => setOpen(false)}>
+        <Button asChild variant="ghost" className="h-11 justify-start"><Link to="/"><MapPin />Mapa</Link></Button>
+        <Button asChild variant="ghost" className="h-11 justify-start"><Link to="/miejsca"><MapPin />Miejsca</Link></Button>
+        <Button asChild variant="ghost" className="h-11 justify-start"><Link to="/uzytkownicy"><Users />Użytkownicy</Link></Button>
+        <Button asChild variant="ghost" className="h-11 justify-start"><Link to="/ranking"><Trophy />Ranking</Link></Button>
+        <Button asChild variant="ghost" className="h-11 justify-start"><Link to="/zgloszenia"><MessageSquare />Zgłoszenia</Link></Button>
+        {isStaff ? <Button asChild variant="ghost" className="h-11 justify-start"><Link to="/panel"><Shield />Panel</Link></Button> : null}
+        {userId ? <><Button asChild variant="ghost" className="h-11 justify-start"><Link to="/profil/$id" params={{ id: userId }}><User />Profil</Link></Button><Button asChild variant="ghost" className="h-11 justify-start"><Link to="/skrzynka"><Inbox />Skrzynka</Link></Button><Button asChild className="h-11"><Link to="/dodaj"><Plus />Dodaj miejsce</Link></Button><Button variant="outline" className="h-11" onClick={signOut}><LogOut />Wyloguj</Button></> : <Button asChild className="col-span-2 h-11"><Link to="/auth">Zaloguj / Rejestracja</Link></Button>}
+      </nav> : null}
     </header>
   );
 }

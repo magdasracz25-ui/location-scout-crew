@@ -207,6 +207,8 @@ export type Database = {
           id: string
           lat: number
           lng: number
+          place_type: string | null
+          province: string | null
           reject_reason: string | null
           reviewed_by: string | null
           status: Database["public"]["Enums"]["place_status"]
@@ -222,6 +224,8 @@ export type Database = {
           id?: string
           lat: number
           lng: number
+          place_type?: string | null
+          province?: string | null
           reject_reason?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["place_status"]
@@ -237,6 +241,8 @@ export type Database = {
           id?: string
           lat?: number
           lng?: number
+          place_type?: string | null
+          province?: string | null
           reject_reason?: string | null
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["place_status"]
@@ -290,6 +296,42 @@ export type Database = {
           telegram?: string | null
           tiktok?: string | null
           username?: string
+        }
+        Relationships: []
+      }
+      support_reports: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          page_path: string | null
+          response: string
+          status: string
+          subject: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          kind?: string
+          page_path?: string | null
+          response?: string
+          status?: string
+          subject: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          page_path?: string | null
+          response?: string
+          status?: string
+          subject?: string
         }
         Relationships: []
       }

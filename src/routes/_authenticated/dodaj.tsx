@@ -14,6 +14,7 @@ import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadPlacePhotos } from "@/lib/data";
 import { DANGER_OPTIONS } from "@/lib/urbex";
+import { PlaceFields } from "@/components/PlaceFilters";
 
 export const Route = createFileRoute("/_authenticated/dodaj")({
   head: () => ({
@@ -36,6 +37,8 @@ function AddPlace() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [city, setCity] = useState("");
+  const [province, setProvince] = useState("");
+  const [placeType, setPlaceType] = useState("");
   const [dangers, setDangers] = useState<string[]>([]);
   const [point, setPoint] = useState<{ lat: number; lng: number } | null>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -65,6 +68,8 @@ function AddPlace() {
           title: title.trim(),
           description: description.trim(),
           city: city.trim() || null,
+          province: province || null,
+          place_type: placeType || null,
           lat: point.lat,
           lng: point.lng,
           dangers,
@@ -106,6 +111,7 @@ function AddPlace() {
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
+          <PlaceFields province={province} type={placeType} onProvince={setProvince} onType={setPlaceType} />
           <div className="space-y-2">
             <Label>Zagrożenia</Label>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

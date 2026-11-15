@@ -3,7 +3,7 @@ import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, refetchInterval: 30_000, refetchOnWindowFocus: "always", refetchOnReconnect: "always", retry: 1 } } });
 
   const router = createRouter({
     routeTree,

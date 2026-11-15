@@ -15,6 +15,7 @@ import { BanDialog } from "@/components/BanDialog";
 import { isBanActive } from "@/lib/urbex";
 import { createBanRequest, moderatePlace, resolveBanRequest } from "@/lib/panel.functions";
 import { formatDateTime } from "@/lib/urbex";
+import { ReportInbox } from "@/components/ReportInbox";
 
 export const Route = createFileRoute("/_authenticated/panel")({
   head: () => ({
@@ -194,14 +195,16 @@ function PanelPage() {
     <PageShell>
       <h1 className="stencil mb-6 text-3xl">Panel moderacji</h1>
       <Tabs defaultValue="places">
-        <TabsList>
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="places">Do zatwierdzenia ({pending.data?.rows.length ?? 0})</TabsTrigger>
           <TabsTrigger value="users">Użytkownicy</TabsTrigger>
+          <TabsTrigger value="reports">Błędy i pytania</TabsTrigger>
           {isOwner ? (
             <TabsTrigger value="bans">Wnioski o bana ({banRequests.data?.rows.length ?? 0})</TabsTrigger>
           ) : null}
         </TabsList>
 
+        <TabsContent value="reports" className="pt-4"><ReportInbox /></TabsContent>
         <TabsContent value="places" className="space-y-3 pt-4">
           {pending.data?.rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">Brak miejsc oczekujących na zatwierdzenie.</p>

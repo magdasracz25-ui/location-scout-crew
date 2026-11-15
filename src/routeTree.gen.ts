@@ -12,7 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as MiejscaRouteImport } from './routes/miejsca'
 import { Route as RankingRouteImport } from './routes/ranking'
+import { Route as UzytkownicyRouteImport } from './routes/uzytkownicy'
+import { Route as ZgloszeniaRouteImport } from './routes/zgloszenia'
 import { Route as AuthenticatedDodajRouteImport } from './routes/_authenticated/dodaj'
 import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
 import { Route as AuthenticatedSkrzynkaRouteImport } from './routes/_authenticated/skrzynka'
@@ -35,9 +38,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MiejscaRoute = MiejscaRouteImport.update({
+  id: '/miejsca',
+  path: '/miejsca',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RankingRoute = RankingRouteImport.update({
   id: '/ranking',
   path: '/ranking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UzytkownicyRoute = UzytkownicyRouteImport.update({
+  id: '/uzytkownicy',
+  path: '/uzytkownicy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZgloszeniaRoute = ZgloszeniaRouteImport.update({
+  id: '/zgloszenia',
+  path: '/zgloszenia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDodajRoute = AuthenticatedDodajRouteImport.update({
@@ -80,7 +98,10 @@ const ApiPublicProfileMediaSplatRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/miejsca': typeof MiejscaRoute
   '/ranking': typeof RankingRoute
+  '/uzytkownicy': typeof UzytkownicyRoute
+  '/zgloszenia': typeof ZgloszeniaRoute
   '/dodaj': typeof AuthenticatedDodajRoute
   '/panel': typeof AuthenticatedPanelRoute
   '/skrzynka': typeof AuthenticatedSkrzynkaRoute
@@ -92,7 +113,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/miejsca': typeof MiejscaRoute
   '/ranking': typeof RankingRoute
+  '/uzytkownicy': typeof UzytkownicyRoute
+  '/zgloszenia': typeof ZgloszeniaRoute
   '/dodaj': typeof AuthenticatedDodajRoute
   '/panel': typeof AuthenticatedPanelRoute
   '/skrzynka': typeof AuthenticatedSkrzynkaRoute
@@ -106,7 +130,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/miejsca': typeof MiejscaRoute
   '/ranking': typeof RankingRoute
+  '/uzytkownicy': typeof UzytkownicyRoute
+  '/zgloszenia': typeof ZgloszeniaRoute
   '/_authenticated/dodaj': typeof AuthenticatedDodajRoute
   '/_authenticated/panel': typeof AuthenticatedPanelRoute
   '/_authenticated/skrzynka': typeof AuthenticatedSkrzynkaRoute
@@ -120,7 +147,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/miejsca'
     | '/ranking'
+    | '/uzytkownicy'
+    | '/zgloszenia'
     | '/dodaj'
     | '/panel'
     | '/skrzynka'
@@ -132,7 +162,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/miejsca'
     | '/ranking'
+    | '/uzytkownicy'
+    | '/zgloszenia'
     | '/dodaj'
     | '/panel'
     | '/skrzynka'
@@ -145,7 +178,10 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/miejsca'
     | '/ranking'
+    | '/uzytkownicy'
+    | '/zgloszenia'
     | '/_authenticated/dodaj'
     | '/_authenticated/panel'
     | '/_authenticated/skrzynka'
@@ -159,7 +195,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  MiejscaRoute: typeof MiejscaRoute
   RankingRoute: typeof RankingRoute
+  UzytkownicyRoute: typeof UzytkownicyRoute
+  ZgloszeniaRoute: typeof ZgloszeniaRoute
   MiejsceIdRoute: typeof MiejsceIdRoute
   ProfilIdRoute: typeof ProfilIdRoute
   ApiPublicPhotoSplatRoute: typeof ApiPublicPhotoSplatRoute
@@ -189,11 +228,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/miejsca': {
+      id: '/miejsca'
+      path: '/miejsca'
+      fullPath: '/miejsca'
+      preLoaderRoute: typeof MiejscaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ranking': {
       id: '/ranking'
       path: '/ranking'
       fullPath: '/ranking'
       preLoaderRoute: typeof RankingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/uzytkownicy': {
+      id: '/uzytkownicy'
+      path: '/uzytkownicy'
+      fullPath: '/uzytkownicy'
+      preLoaderRoute: typeof UzytkownicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zgloszenia': {
+      id: '/zgloszenia'
+      path: '/zgloszenia'
+      fullPath: '/zgloszenia'
+      preLoaderRoute: typeof ZgloszeniaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dodaj': {
@@ -267,7 +327,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  MiejscaRoute: MiejscaRoute,
   RankingRoute: RankingRoute,
+  UzytkownicyRoute: UzytkownicyRoute,
+  ZgloszeniaRoute: ZgloszeniaRoute,
   MiejsceIdRoute: MiejsceIdRoute,
   ProfilIdRoute: ProfilIdRoute,
   ApiPublicPhotoSplatRoute: ApiPublicPhotoSplatRoute,

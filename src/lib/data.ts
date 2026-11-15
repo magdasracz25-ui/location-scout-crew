@@ -37,6 +37,11 @@ export function fileExt(file: File) {
 }
 
 export async function uploadPlacePhotos(placeId: string, userId: string, files: File[]) {
+  for (const file of files) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 15 * 1024 * 1024) throw new Error("Wybierz zdjęcia JPG, PNG lub WebP do 15 MB.");
+    const bitmap = await createImageBitmap(file);
+    bitmap.close();
+  }
   let uploaded = 0;
   for (const file of files) {
     const path = `${userId}/${placeId}/${crypto.randomUUID()}.${fileExt(file)}`;
@@ -47,7 +52,10 @@ export async function uploadPlacePhotos(placeId: string, userId: string, files: 
     const { error } = await supabase
       .from("place_photos")
       .insert({ place_id: placeId, uploaded_by: userId, path });
-    if (error) throw new Error(error.message);
+    if (error) {
+      await supabase.storage.from("urbex").remove([path]);
+      throw new Error(error.message);
+    }
     uploaded += 1;
   }
   return uploaded;

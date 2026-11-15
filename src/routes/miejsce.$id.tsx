@@ -6,6 +6,7 @@ import { Eye, Trash2 } from "lucide-react";
 
 import { PageShell } from "@/components/SignInPrompt";
 import { PlaceCommunity } from "@/components/PlaceCommunity";
+import { PhotoUpload } from "@/components/PhotoUpload";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,7 +35,7 @@ function PlacePage() {
   const counted = useRef<string | null>(null);
 
   const q = useQuery({
-    queryKey: ["place", id],
+    queryKey: ["place", id, me.userId],
     queryFn: async () => {
       const [{ data: place }, { data: photos }] = await Promise.all([
         supabase.from("places").select("*").eq("id", id).maybeSingle(),
@@ -117,6 +118,8 @@ function PlacePage() {
             </Link>{" "}
             · {formatDateTime(place.created_at)}
             {place.city ? ` · ${place.city}` : ""}
+            {place.province ? ` · ${place.province}` : ""}
+            {place.place_type ? ` · ${place.place_type}` : ""}
           </p>
 
           {place.status !== "approved" ? (
@@ -136,7 +139,7 @@ function PlacePage() {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {q.data?.photos.map((p) => (
               <div key={p.id} className="group relative">
-                <img src={photoUrl(p.path)} alt={place.title} className="rounded-md" />
+                <img src={photoUrl(p.path)} alt={place.title} loading="lazy" className="aspect-[4/3] w-full rounded-md object-cover" />
                 {me.isStaff ? (
                   <Button
                     size="sm"
@@ -150,6 +153,7 @@ function PlacePage() {
               </div>
             ))}
           </div>
+          {place.status === "approved" ? <PhotoUpload placeId={id} /> : null}
           {place.status === "approved" ? <PlaceCommunity placeId={id} /> : null}
         </div>
       )}
