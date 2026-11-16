@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { ensureOwner, getBanInfo } from "@/lib/admin.functions";
+import { getBanInfo } from "@/lib/admin.functions";
 import { BanNotice } from "@/components/BanNotice";
 import { OWNER_EMAIL, OWNER_LOGIN, OWNER_LOGIN_ALIASES } from "@/lib/urbex";
 
@@ -64,7 +64,6 @@ function AuthPage() {
     try {
       let email = login.trim();
       if (OWNER_LOGIN_ALIASES.some((alias) => alias.toLowerCase() === email.toLowerCase())) {
-        await ensureOwner();
         email = OWNER_EMAIL;
       }
       setBan(null);

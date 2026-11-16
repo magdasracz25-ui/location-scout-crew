@@ -38,9 +38,10 @@ export const deletePlace = createServerFn({ method: "POST" })
     await assertStaff(context.supabase, context.userId);
     const admin = await getAdminClient();
 
-    const { data: photos } = await admin.from("place_photos").select("path").eq("place_id", data.placeId);
-    if (photos?.length) {
-      await admin.storage.from("urbex").remove(photos.map((p) => p.path));
+    const { data: photos } = await admin.from("place_photos").select("path, uploaded_by, place_id").eq("place_id", data.placeId);
+    const safePaths = (photos ?? []).filter((p) => p.path.startsWith(`${p.uploaded_by}/${p.place_id}/`) && !p.path.includes("..")).map((p) => p.path);
+    if (safePaths.length) {
+      await admin.storage.from("urbex").remove(safePaths);
     }
     const { error } = await admin.from("places").delete().eq("id", data.placeId);
     if (error) throw new Error(error.message);
@@ -57,13 +58,15 @@ export const deletePhoto = createServerFn({ method: "POST" })
 
     const { data: photo, error: readError } = await admin
       .from("place_photos")
-      .select("path")
+      .select("path, uploaded_by, place_id")
       .eq("id", data.photoId)
       .maybeSingle();
     if (readError) throw new Error(readError.message);
     if (!photo) throw new Error("Nie znaleziono zdjęcia.");
 
-    await admin.storage.from("urbex").remove([photo.path]);
+    if (photo.path.startsWith(`${photo.uploaded_by}/${photo.place_id}/`) && !photo.path.includes("..")) {
+      await admin.storage.from("urbex").remove([photo.path]);
+    }
     const { error } = await admin.from("place_photos").delete().eq("id", data.photoId);
     if (error) throw new Error(error.message);
     return { ok: true };

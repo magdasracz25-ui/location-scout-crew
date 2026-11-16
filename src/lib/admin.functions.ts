@@ -16,11 +16,6 @@ export const createBadge = createServerFn({ method: "POST" })
     return badge;
   });
 
-export const ensureOwner = createServerFn({ method: "POST" }).handler(async () => {
-  const { ensureOwnerAccount } = await import("./admin.server");
-  return ensureOwnerAccount();
-});
-
 export const setUserRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) =>
