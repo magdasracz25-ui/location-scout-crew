@@ -10,3 +10,4 @@
 - [ ] Verify real signed-in flows and database rules
 - [x] Add and verify iOS/Android home-screen installation from the page footer
 - [x] Rename the portal to NullZone and apply the supplied logo to the site and phone icons
+- [x] Recolour the whole site to the black-and-cream duotone taken from the logo
