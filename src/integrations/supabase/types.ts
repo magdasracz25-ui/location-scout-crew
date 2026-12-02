@@ -22,6 +22,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -47,6 +48,7 @@ export type Database = {
           status: string
           target_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -76,6 +78,7 @@ export type Database = {
           place_id: string
           visited: boolean
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -115,6 +118,7 @@ export type Database = {
           recipient_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -141,6 +145,7 @@ export type Database = {
           place_id: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -173,6 +178,7 @@ export type Database = {
           rating: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -215,6 +221,7 @@ export type Database = {
           title: string
           views_count: number
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           city?: string | null
@@ -267,6 +274,7 @@ export type Database = {
           tiktok: string | null
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           ban_reason?: string | null
@@ -311,6 +319,7 @@ export type Database = {
           status: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -343,6 +352,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           awarded_by?: string | null
           badge_id: string
@@ -374,6 +384,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -399,6 +410,7 @@ export type Database = {
           user_id: string | null
           username: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
