@@ -1,3 +1,4 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -81,10 +82,10 @@ function ProfilePage() {
         supabase.from("places").select("*").eq("author_id", id).order("created_at", { ascending: false }),
         supabase
           .from("comments")
-          .select("id, body, created_at, place_id, places(title)")
+          .select("id, body, created_at, place_id, visited, places(title)")
           .eq("author_id", id)
           .order("created_at", { ascending: false })
-          .limit(10),
+          .limit(100),
         supabase.from("user_roles").select("role").eq("user_id", id),
       ]);
       const totalViews = (places ?? []).reduce((sum, p) => sum + (p.views_count ?? 0), 0);
@@ -101,6 +102,16 @@ function ProfilePage() {
   });
 
   const p = q.data?.profile;
+  const approvedPlaces = (q.data?.places ?? []).filter((x) => x.status === "approved");
+  const visited = Array.from(new Map((q.data?.comments ?? []).filter((c) => c.visited).map((c) => [c.place_id, c])).values());
+  const card = (place: NonNullable<typeof q.data>["places"][number]) => (
+              <Link key={place.id} to="/miejsce/$id" params={{ id: place.id }} className="panel block space-y-1 p-4 transition-colors hover:border-primary">
+                <p className="font-semibold">{place.title}</p>
+                <p className="text-xs text-muted-foreground">
+                  {place.status === "approved" ? "Zatwierdzone" : place.status === "pending" ? "Oczekuje na moderację" : `Odrzucone${place.reject_reason ? `: ${place.reject_reason}` : ""}`} · {formatDateTime(place.created_at)} · <Eye className="inline h-3 w-3" /> {place.views_count}
+                </p>
+              </Link>
+            );
 
   function refresh() {
     queryClient.invalidateQueries({ queryKey: ["profile", id] });
@@ -333,55 +344,35 @@ function ProfilePage() {
           </div>
         ) : null}
 
-        <section className="space-y-3">
-          <h2 className="stencil text-xl">Miejsca użytkownika ({q.data?.places.length ?? 0})</h2>
-          {q.data?.places.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Brak dodanych miejsc.</p>
-          ) : null}
-          <div className="grid gap-3 sm:grid-cols-2">
-            {q.data?.places.map((place) => (
-              <Link
-                key={place.id}
-                to="/miejsce/$id"
-                params={{ id: place.id }}
-                className="panel block space-y-1 p-4 transition-colors hover:border-primary"
-              >
-                <p className="font-semibold">{place.title}</p>
+        <Tabs defaultValue="miejsca">
+          <TabsList className="flex h-auto w-full flex-wrap">
+            <TabsTrigger value="miejsca">Miejsca</TabsTrigger>
+            <TabsTrigger value="odwiedzone">Odwiedzone</TabsTrigger>
+            <TabsTrigger value="dodane">Dodane</TabsTrigger>
+            <TabsTrigger value="komentarze">Komentarze</TabsTrigger>
+          </TabsList>
+          <TabsContent value="miejsca" className="grid gap-3 sm:grid-cols-2">
+            {approvedPlaces.length ? approvedPlaces.map(card) : <p className="text-sm text-muted-foreground">Brak zatwierdzonych miejsc.</p>}
+          </TabsContent>
+          <TabsContent value="odwiedzone" className="grid gap-3 sm:grid-cols-2">
+            {visited.length ? visited.map((c) => <Link key={c.place_id} to="/miejsce/$id" params={{ id: c.place_id }} className="panel block p-4 hover:border-primary"><p className="font-semibold">{c.places?.title ?? "Miejsce"}</p><p className="text-xs text-muted-foreground">Był tutaj · {formatDateTime(c.created_at)}</p></Link>) : <p className="text-sm text-muted-foreground">Brak odwiedzonych miejsc.</p>}
+          </TabsContent>
+          <TabsContent value="dodane" className="grid gap-3 sm:grid-cols-2">
+            {q.data?.places.length ? q.data.places.map(card) : <p className="text-sm text-muted-foreground">Brak dodanych miejsc.</p>}
+          </TabsContent>
+          <TabsContent value="komentarze" className="space-y-3">
+            {q.data?.comments.length === 0 ? <p className="text-sm text-muted-foreground">Brak komentarzy.</p> : null}
+            {q.data?.comments.map((c) => (
+              <div key={c.id} className="panel space-y-1 p-3">
                 <p className="text-xs text-muted-foreground">
-                  {place.status === "approved"
-                    ? "Zatwierdzone"
-                    : place.status === "pending"
-                      ? "Oczekuje na moderację"
-                      : `Odrzucone${place.reject_reason ? `: ${place.reject_reason}` : ""}`}{" "}
-                  · <Eye className="inline h-3 w-3" /> {place.views_count}
+                  <MessageSquare className="inline h-3 w-3" /> Komentarz w{" "}
+                  <Link to="/miejsce/$id" params={{ id: c.place_id }} className="text-primary hover:underline">{c.places?.title ?? "miejsce"}</Link> · {formatDateTime(c.created_at)}
                 </p>
-              </Link>
+                <p className="text-sm">{c.body}</p>
+              </div>
             ))}
-          </div>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="stencil text-xl">Ostatnia aktywność</h2>
-          {q.data?.comments.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Brak aktywności.</p>
-          ) : null}
-          {q.data?.comments.map((c) => (
-            <div key={c.id} className="panel space-y-1 p-3">
-              <p className="text-xs text-muted-foreground">
-                <MessageSquare className="inline h-3 w-3" /> Komentarz w{" "}
-                <Link
-                  to="/miejsce/$id"
-                  params={{ id: c.place_id }}
-                  className="text-primary hover:underline"
-                >
-                  {c.places?.title ?? "miejsce"}
-                </Link>{" "}
-                · {formatDateTime(c.created_at)}
-              </p>
-              <p className="text-sm">{c.body}</p>
-            </div>
-          ))}
-        </section>
+          </TabsContent>
+        </Tabs>
       </div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>

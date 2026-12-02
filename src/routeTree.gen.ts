@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as MiejscaRouteImport } from './routes/miejsca'
 import { Route as RankingRouteImport } from './routes/ranking'
+import { Route as RegulaminRouteImport } from './routes/regulamin'
 import { Route as UzytkownicyRouteImport } from './routes/uzytkownicy'
 import { Route as ZgloszeniaRouteImport } from './routes/zgloszenia'
 import { Route as AuthenticatedDodajRouteImport } from './routes/_authenticated/dodaj'
@@ -46,6 +47,11 @@ const MiejscaRoute = MiejscaRouteImport.update({
 const RankingRoute = RankingRouteImport.update({
   id: '/ranking',
   path: '/ranking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegulaminRoute = RegulaminRouteImport.update({
+  id: '/regulamin',
+  path: '/regulamin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UzytkownicyRoute = UzytkownicyRouteImport.update({
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/miejsca': typeof MiejscaRoute
   '/ranking': typeof RankingRoute
+  '/regulamin': typeof RegulaminRoute
   '/uzytkownicy': typeof UzytkownicyRoute
   '/zgloszenia': typeof ZgloszeniaRoute
   '/dodaj': typeof AuthenticatedDodajRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/miejsca': typeof MiejscaRoute
   '/ranking': typeof RankingRoute
+  '/regulamin': typeof RegulaminRoute
   '/uzytkownicy': typeof UzytkownicyRoute
   '/zgloszenia': typeof ZgloszeniaRoute
   '/dodaj': typeof AuthenticatedDodajRoute
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/miejsca': typeof MiejscaRoute
   '/ranking': typeof RankingRoute
+  '/regulamin': typeof RegulaminRoute
   '/uzytkownicy': typeof UzytkownicyRoute
   '/zgloszenia': typeof ZgloszeniaRoute
   '/_authenticated/dodaj': typeof AuthenticatedDodajRoute
@@ -149,6 +158,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/miejsca'
     | '/ranking'
+    | '/regulamin'
     | '/uzytkownicy'
     | '/zgloszenia'
     | '/dodaj'
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/miejsca'
     | '/ranking'
+    | '/regulamin'
     | '/uzytkownicy'
     | '/zgloszenia'
     | '/dodaj'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/miejsca'
     | '/ranking'
+    | '/regulamin'
     | '/uzytkownicy'
     | '/zgloszenia'
     | '/_authenticated/dodaj'
@@ -197,6 +209,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   MiejscaRoute: typeof MiejscaRoute
   RankingRoute: typeof RankingRoute
+  RegulaminRoute: typeof RegulaminRoute
   UzytkownicyRoute: typeof UzytkownicyRoute
   ZgloszeniaRoute: typeof ZgloszeniaRoute
   MiejsceIdRoute: typeof MiejsceIdRoute
@@ -240,6 +253,13 @@ declare module '@tanstack/react-router' {
       path: '/ranking'
       fullPath: '/ranking'
       preLoaderRoute: typeof RankingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regulamin': {
+      id: '/regulamin'
+      path: '/regulamin'
+      fullPath: '/regulamin'
+      preLoaderRoute: typeof RegulaminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/uzytkownicy': {
@@ -329,6 +349,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   MiejscaRoute: MiejscaRoute,
   RankingRoute: RankingRoute,
+  RegulaminRoute: RegulaminRoute,
   UzytkownicyRoute: UzytkownicyRoute,
   ZgloszeniaRoute: ZgloszeniaRoute,
   MiejsceIdRoute: MiejsceIdRoute,

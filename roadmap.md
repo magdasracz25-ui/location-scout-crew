@@ -10,4 +10,4 @@
 - [ ] Verify real signed-in flows and database rules
 - [x] Add and verify iOS/Android home-screen installation from the page footer
 - [x] Rename the portal to NullZone and apply the supplied logo to the site and phone icons
-- [x] Restore the industrial palette (concrete dark, rust accent, warning yellow) after the duotone trial
+- [x] Restore the industrial palette (concrete dark, rust accent, warning yellow) after the duotone trial- [ ] Licznik powiadomień (+1) na zakładkach i powiadomienia na telefonie

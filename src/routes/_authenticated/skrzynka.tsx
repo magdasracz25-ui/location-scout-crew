@@ -57,7 +57,7 @@ function Inbox() {
       .from("messages")
       .update({ read: true })
       .in("id", unreadIds.split(","))
-      .then(() => queryClient.invalidateQueries({ queryKey: ["me"] }));
+      .then(() => { queryClient.invalidateQueries({ queryKey: ["me"] }); queryClient.invalidateQueries({ queryKey: ["notifications"] }); });
   }, [unreadIds, queryClient]);
 
   async function sendReply() {
