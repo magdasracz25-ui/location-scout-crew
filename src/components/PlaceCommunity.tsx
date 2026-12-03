@@ -13,9 +13,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchProfiles } from "@/lib/data";
 import { ratingSchema } from "@/lib/community-rules";
 import { formatDateTime } from "@/lib/urbex";
+import { usePushNotify } from "@/hooks/usePush";
 
 export function PlaceCommunity({ placeId }: { placeId: string }) {
   const me = useMe();
+  const pushNotify = usePushNotify();
   const qc = useQueryClient();
   const [body, setBody] = useState("");
   const [danger, setDanger] = useState(false);
@@ -52,8 +54,9 @@ export function PlaceCommunity({ placeId }: { placeId: string }) {
     if (!me.userId || !body.trim()) return;
     setBusy(true);
     try {
-      const { error } = await supabase.from("comments").insert({ place_id: placeId, author_id: me.userId, body: body.trim(), is_danger: danger, visited });
+      const { data: added, error } = await supabase.from("comments").insert({ place_id: placeId, author_id: me.userId, body: body.trim(), is_danger: danger, visited }).select("id").single();
       if (error) throw error;
+      pushNotify("comment", added.id);
       setBody(""); setDanger(false); setVisited(false);
       await refresh(); toast.success("Komentarz dodany · +10 pkt");
     } catch (err) { toast.error(err instanceof Error ? err.message : "Błąd dodawania komentarza"); }

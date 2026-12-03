@@ -12,7 +12,8 @@
 - Profile photos and banners use the private profile-media bucket and a public proxy restricted to referenced profile paths, so public profile images never expose unreferenced uploads.
 - Ratings use one RLS-protected row per place and user; the leaderboard computes rewards from persisted approved-place activity, so clients cannot award themselves points.
 - Custom badge creation and assignment must pass server-side owner validation; badge definitions are shared across all profiles.
-- Phone installation uses a manifest and public PNG icons with a shared footer; do not add app-shell service workers without an explicit offline request, to keep previews uncached.
+- Phone installation uses a manifest and public PNG icons with a shared footer; do not add app-shell (caching) service workers without an explicit offline request, to keep previews uncached.
 - Public catalogue reads use a publishable server client; community photo writes and support reports use user-scoped RLS so staff access is enforced by the database.
 - Active queries refresh every 30 seconds and on focus/reconnection, keeping phone and browser data online-synchronized without app-shell caching.
 - Social links allow HTTPS destinations on the selected platform only; Discord usernames remain text unless a valid invite URL or numeric user ID is supplied.
+- Closed-app notifications use payload-less VAPID Web Push from a push-only worker (public/push-sw.js, scope /push/, no caching); clients call notifyPush after inserts and the server verifies authorship and dedups via push_log, so no DB triggers or extensions are needed.

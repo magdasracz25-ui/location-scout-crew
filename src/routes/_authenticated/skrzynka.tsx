@@ -11,6 +11,7 @@ import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchProfiles } from "@/lib/data";
 import { formatDateTime } from "@/lib/urbex";
+import { usePushNotify } from "@/hooks/usePush";
 
 export const Route = createFileRoute("/_authenticated/skrzynka")({
   head: () => ({
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/skrzynka")({
 
 function Inbox() {
   const { userId } = useMe();
+  const pushNotify = usePushNotify();
   const queryClient = useQueryClient();
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [body, setBody] = useState("");
@@ -62,9 +64,12 @@ function Inbox() {
 
   async function sendReply() {
     if (!userId || !replyTo || !body.trim()) return;
-    const { error } = await supabase
+    const { data: sentMsg, error } = await supabase
       .from("messages")
-      .insert({ sender_id: userId, recipient_id: replyTo, body: body.trim() });
+      .insert({ sender_id: userId, recipient_id: replyTo, body: body.trim() })
+      .select("id")
+      .single();
+    pushNotify("message", sentMsg?.id);
     if (error) {
       toast.error(error.message);
       return;

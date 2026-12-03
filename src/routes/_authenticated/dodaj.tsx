@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { uploadPlacePhotos } from "@/lib/data";
 import { DANGER_OPTIONS } from "@/lib/urbex";
 import { PlaceFields } from "@/components/PlaceFilters";
+import { usePushNotify } from "@/hooks/usePush";
 
 export const Route = createFileRoute("/_authenticated/dodaj")({
   head: () => ({
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/dodaj")({
 
 function AddPlace() {
   const { userId, profile } = useMe();
+  const pushNotify = usePushNotify();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
@@ -77,6 +79,7 @@ function AddPlace() {
         .select("id")
         .single();
       if (error) throw new Error(error.message);
+      pushNotify("place", data.id);
       if (files.length) await uploadPlacePhotos(data.id, userId, files);
       queryClient.invalidateQueries();
       toast.success("Miejsce wysłane do zatwierdzenia przez moderatora");

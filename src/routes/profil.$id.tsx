@@ -28,6 +28,7 @@ import { profileMediaUrl, uploadProfileMedia } from "@/lib/data";
 import { createBanRequest, updateMyProfile } from "@/lib/panel.functions";
 import { formatDateTime, isBanActive } from "@/lib/urbex";
 import { socialUrl } from "@/lib/catalogue";
+import { usePushNotify } from "@/hooks/usePush";
 
 export const Route = createFileRoute("/profil/$id")({
   head: () => ({
@@ -46,6 +47,7 @@ export const Route = createFileRoute("/profil/$id")({
 function ProfilePage() {
   const { id } = Route.useParams();
   const me = useMe();
+  const pushNotify = usePushNotify();
   const queryClient = useQueryClient();
   const isOwn = me.userId === id;
   const navigate = useNavigate();
@@ -152,9 +154,12 @@ function ProfilePage() {
 
   async function sendMessage() {
     if (!msg.trim() || !me.userId) return;
-    const { error } = await supabase
+    const { data: sent, error } = await supabase
       .from("messages")
-      .insert({ sender_id: me.userId, recipient_id: id, body: msg.trim() });
+      .insert({ sender_id: me.userId, recipient_id: id, body: msg.trim() })
+      .select("id")
+      .single();
+    pushNotify("message", sent?.id);
     if (error) {
       toast.error(error.message);
       return;

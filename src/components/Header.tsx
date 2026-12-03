@@ -11,6 +11,7 @@ import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDate } from "@/lib/urbex";
 import { CountBadge, useNotifications } from "@/hooks/useNotifications";
+import { useEnablePush } from "@/hooks/usePush";
 
 export function Header() {
   const { userId, profile, isStaff } = useMe();
@@ -18,10 +19,14 @@ export function Header() {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const counts = useNotifications();
+  const subscribePush = useEnablePush();
   async function enablePush() {
-    if (typeof Notification === "undefined") { toast.error("Ta przeglądarka nie obsługuje powiadomień. Na iPhonie dodaj NullZone do ekranu głównego."); return; }
-    const r = await Notification.requestPermission();
-    r === "granted" ? toast.success("Powiadomienia włączone") : toast.error("Powiadomienia zablokowane w ustawieniach");
+    const r = await subscribePush();
+    if (r === "ok") toast.success("Powiadomienia włączone — przyjdą nawet przy zamkniętej aplikacji");
+    else if (r === "unsupported") toast.error("Ta przeglądarka nie obsługuje powiadomień. Na iPhonie dodaj NullZone do ekranu głównego i otwórz z ikony.");
+    else if (r === "iframe") toast.error("Otwórz NullZone w osobnej karcie lub w aplikacji, aby włączyć powiadomienia.");
+    else if (r === "denied") toast.error("Powiadomienia zablokowane — zezwól na nie w ustawieniach przeglądarki.");
+    else toast.error("Nie udało się włączyć powiadomień. Spróbuj ponownie.");
   }
 
   async function signOut() {
