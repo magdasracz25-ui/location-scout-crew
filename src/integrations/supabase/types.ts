@@ -270,6 +270,7 @@ export type Database = {
           discord: string | null
           id: string
           instagram: string | null
+          last_seen_at: string | null
           telegram: string | null
           tiktok: string | null
           username: string
@@ -286,6 +287,7 @@ export type Database = {
           discord?: string | null
           id: string
           instagram?: string | null
+          last_seen_at?: string | null
           telegram?: string | null
           tiktok?: string | null
           username: string
@@ -301,6 +303,7 @@ export type Database = {
           discord?: string | null
           id?: string
           instagram?: string | null
+          last_seen_at?: string | null
           telegram?: string | null
           tiktok?: string | null
           username?: string

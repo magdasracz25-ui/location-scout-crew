@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDate } from "@/lib/urbex";
 import { CountBadge, useNotifications } from "@/hooks/useNotifications";
 import { useEnablePush } from "@/hooks/usePush";
+import { useLiveChat } from "@/hooks/useLiveChat";
 
 export function Header() {
   const { userId, profile, isStaff } = useMe();
@@ -19,6 +20,7 @@ export function Header() {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const counts = useNotifications();
+  useLiveChat(userId);
   const subscribePush = useEnablePush();
   async function enablePush() {
     const r = await subscribePush();

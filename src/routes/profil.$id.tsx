@@ -281,6 +281,9 @@ function ProfilePage() {
             </div>
           ) : null}
 
+          <p className="text-xs text-muted-foreground">
+            Konto założone: {formatDateTime(p.created_at)} · Ostatnio aktywny: {p.last_seen_at ? formatDateTime(p.last_seen_at) : "brak danych"}
+          </p>
           <p className="text-sm">
             Miejsca: {q.data?.stats?.places_count ?? 0} · Zdjęcia: {q.data?.stats?.photos_count ?? 0} · Punkty:{" "}
             {q.data?.stats?.score ?? 0} · <Eye className="inline h-3.5 w-3.5" /> {q.data?.totalViews ?? 0}{" "}
