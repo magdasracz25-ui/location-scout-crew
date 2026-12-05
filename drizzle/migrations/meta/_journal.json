@@ -64,6 +64,13 @@
       "when": 1796424039279,
       "tag": "0008_live_chat_last_seen",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796472811080,
+      "tag": "0009_follows",
+      "breakpoints": true
     }
   ]
 }

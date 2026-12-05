@@ -67,8 +67,18 @@ function ProfilePage() {
   const [msg, setMsg] = useState("");
   const [banReason, setBanReason] = useState("");
 
+  async function toggleFollow() {
+    if (!me.userId) return;
+    const res = q.data?.isFollowing
+      ? await supabase.from("follows").delete().eq("follower_id", me.userId).eq("following_id", id)
+      : await supabase.from("follows").insert({ follower_id: me.userId, following_id: id });
+    if (res.error) { toast.error(res.error.message); return; }
+    toast.success(q.data?.isFollowing ? "Przestałeś obserwować" : "Obserwujesz · dostaniesz powiadomienia o nowych miejscach i zdjęciach");
+    queryClient.invalidateQueries({ queryKey: ["profile", id] });
+  }
+
   const q = useQuery({
-    queryKey: ["profile", id],
+    queryKey: ["profile", id, me.userId],
     queryFn: async () => {
       const [
         { data: profile },
@@ -90,8 +100,17 @@ function ProfilePage() {
           .limit(100),
         supabase.from("user_roles").select("role").eq("user_id", id),
       ]);
+      const head = { count: "exact" as const, head: true };
+      const [{ count: followers }, { count: following }, { data: myFollow }] = await Promise.all([
+        supabase.from("follows").select("follower_id", head).eq("following_id", id),
+        supabase.from("follows").select("follower_id", head).eq("follower_id", id),
+        me.userId ? supabase.from("follows").select("follower_id").eq("follower_id", me.userId).eq("following_id", id).maybeSingle() : Promise.resolve({ data: null }),
+      ]);
       const totalViews = (places ?? []).reduce((sum, p) => sum + (p.views_count ?? 0), 0);
       return {
+        followers: followers ?? 0,
+        following: following ?? 0,
+        isFollowing: !!myFollow,
         profile,
         stats,
         badges: badgeRows ?? [],
@@ -281,6 +300,15 @@ function ProfilePage() {
             </div>
           ) : null}
 
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span><b>{q.data?.followers ?? 0}</b> obserwujących</span>
+            <span><b>{q.data?.following ?? 0}</b> obserwowanych</span>
+            {me.userId && !isOwn ? (
+              <Button size="sm" variant={q.data?.isFollowing ? "outline" : "default"} onClick={toggleFollow}>
+                {q.data?.isFollowing ? "Obserwujesz · przestań" : "Obserwuj"}
+              </Button>
+            ) : null}
+          </div>
           <p className="text-xs text-muted-foreground">
             Konto założone: {formatDateTime(p.created_at)} · Ostatnio aktywny: {p.last_seen_at ? formatDateTime(p.last_seen_at) : "brak danych"}
           </p>

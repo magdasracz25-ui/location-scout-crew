@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { notifyPush, savePushSubscription } from "@/lib/push.functions";
 import { VAPID_PUBLIC_KEY } from "@/lib/push";
 
-type Kind = "message" | "comment" | "place" | "report";
+type Kind = "message" | "comment" | "place" | "report" | "photo";
 
 /** Fire-and-forget: tells the server a new row exists so it can push to the people it concerns. */
 export function usePushNotify() {

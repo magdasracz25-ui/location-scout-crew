@@ -8,13 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { uploadPlacePhotos } from "@/lib/data";
+import { usePushNotify } from "@/hooks/usePush";
 
 export function PhotoUpload({ placeId }: { placeId: string }) {
-  const me = useMe(); const qc = useQueryClient(); const [files, setFiles] = useState<File[]>([]); const [busy, setBusy] = useState(false); const [reset, setReset] = useState(0);
+  const me = useMe(); const qc = useQueryClient(); const [files, setFiles] = useState<File[]>([]); const [busy, setBusy] = useState(false); const [reset, setReset] = useState(0); const pushNotify = usePushNotify();
   async function submit(e: React.FormEvent) {
     e.preventDefault(); if (!me.userId || !files.length) return;
     setBusy(true);
-    try { await uploadPlacePhotos(placeId, me.userId, files); setFiles([]); setReset((v) => v + 1); await qc.invalidateQueries({ queryKey: ["place", placeId] }); qc.invalidateQueries({ queryKey: ["profile"] }); qc.invalidateQueries({ queryKey: ["leaderboard"] }); toast.success("Zdjęcia dodane"); }
+    try { await uploadPlacePhotos(placeId, me.userId, files); pushNotify("photo", placeId); setFiles([]); setReset((v) => v + 1); await qc.invalidateQueries({ queryKey: ["place", placeId] }); qc.invalidateQueries({ queryKey: ["profile"] }); qc.invalidateQueries({ queryKey: ["leaderboard"] }); toast.success("Zdjęcia dodane"); }
     catch (err) { qc.invalidateQueries({ queryKey: ["place", placeId] }); toast.error(err instanceof Error ? err.message : "Nie udało się dodać zdjęć"); }
     finally { setBusy(false); }
   }

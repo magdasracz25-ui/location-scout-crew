@@ -27,6 +27,21 @@ export const moderatePlace = createServerFn({ method: "POST" })
       })
       .eq("id", data.placeId);
     if (error) throw new Error(error.message);
+    if (data.action === "approve") {
+      try {
+        const { getAdminClient } = await import("./admin.server");
+        const db = await getAdminClient();
+        const { data: place } = await db.from("places").select("author_id").eq("id", data.placeId).maybeSingle();
+        if (place) {
+          const { error: dup } = await db.from("push_log").insert({ kind: "follow-place", row_id: data.placeId });
+          if (!dup) {
+            const { data: f } = await db.from("follows").select("follower_id").eq("following_id", place.author_id);
+            const { pushToUsers } = await import("./push.server");
+            await pushToUsers((f ?? []).map((r) => r.follower_id));
+          }
+        }
+      } catch (e) { console.error("follower push failed", e); }
+    }
     return { ok: true };
   });
 
