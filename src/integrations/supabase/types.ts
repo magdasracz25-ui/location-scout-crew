@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      ads: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          image_url: string
+          link_url: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          image_url?: string
+          link_url: string
+          title: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          image_url?: string
+          link_url?: string
+          title?: string
+        }
+        Relationships: []
+      }
       badges: {
         Row: {
           created_at: string
@@ -285,6 +313,8 @@ export type Database = {
           banned_until: string | null
           banner_path: string | null
           bio: string | null
+          bonus_followers: number
+          bonus_points: number
           created_at: string
           discord: string | null
           id: string
@@ -302,6 +332,8 @@ export type Database = {
           banned_until?: string | null
           banner_path?: string | null
           bio?: string | null
+          bonus_followers?: number
+          bonus_points?: number
           created_at?: string
           discord?: string | null
           id: string
@@ -318,6 +350,8 @@ export type Database = {
           banned_until?: string | null
           banner_path?: string | null
           bio?: string | null
+          bonus_followers?: number
+          bonus_points?: number
           created_at?: string
           discord?: string | null
           id?: string

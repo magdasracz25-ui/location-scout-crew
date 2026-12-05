@@ -71,6 +71,13 @@
       "when": 1796472811080,
       "tag": "0009_follows",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796473104393,
+      "tag": "0010_owner_bonus_and_ads",
+      "breakpoints": true
     }
   ]
 }
