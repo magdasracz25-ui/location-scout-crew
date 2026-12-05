@@ -301,8 +301,8 @@ function ProfilePage() {
           ) : null}
 
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span><b>{q.data?.followers ?? 0}</b> obserwujących</span>
-            <span><b>{q.data?.following ?? 0}</b> obserwowanych</span>
+            <span>Obserwują: <b>{q.data?.followers ?? 0}</b></span>
+            <span>Obserwuje: <b>{q.data?.following ?? 0}</b></span>
             {me.userId && !isOwn ? (
               <Button size="sm" variant={q.data?.isFollowing ? "outline" : "default"} onClick={toggleFollow}>
                 {q.data?.isFollowing ? "Obserwujesz · przestań" : "Obserwuj"}
