@@ -108,7 +108,7 @@ function ProfilePage() {
       ]);
       const totalViews = (places ?? []).reduce((sum, p) => sum + (p.views_count ?? 0), 0);
       return {
-        followers: followers ?? 0,
+        followers: (followers ?? 0) + (profile?.bonus_followers ?? 0),
         following: following ?? 0,
         isFollowing: !!myFollow,
         profile,

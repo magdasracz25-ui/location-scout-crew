@@ -16,6 +16,7 @@ import { isBanActive } from "@/lib/urbex";
 import { createBanRequest, moderatePlace, resolveBanRequest } from "@/lib/panel.functions";
 import { formatDateTime } from "@/lib/urbex";
 import { ReportInbox } from "@/components/ReportInbox";
+import { AdsManager, BonusManager } from "@/components/OwnerTools";
 
 export const Route = createFileRoute("/_authenticated/panel")({
   head: () => ({
@@ -202,9 +203,17 @@ function PanelPage() {
           {isOwner ? (
             <TabsTrigger value="bans">Wnioski o bana ({banRequests.data?.rows.length ?? 0})</TabsTrigger>
           ) : null}
+          {isOwner ? (
+            <TabsTrigger value="bonus">Punkty i obserwujący</TabsTrigger>
+          ) : null}
+          {isOwner ? (
+            <TabsTrigger value="ads">Reklamy</TabsTrigger>
+          ) : null}
         </TabsList>
 
         <TabsContent value="reports" className="pt-4"><ReportInbox /></TabsContent>
+        {isOwner ? <TabsContent value="bonus" className="pt-4"><BonusManager /></TabsContent> : null}
+        {isOwner ? <TabsContent value="ads" className="pt-4"><AdsManager /></TabsContent> : null}
         <TabsContent value="places" className="space-y-3 pt-4">
           {pending.data?.rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">Brak miejsc oczekujących na zatwierdzenie.</p>

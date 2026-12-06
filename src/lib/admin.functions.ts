@@ -134,3 +134,24 @@ export const getBanInfo = createServerFn({ method: "POST" })
     }
     return null;
   });
+
+export const setUserBonus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({
+      userId: z.string().uuid(),
+      bonusPoints: z.number().int().min(-1000000).max(1000000),
+      bonusFollowers: z.number().int().min(0).max(10000000),
+    }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { assertOwner, getAdminClient } = await import("./admin.server");
+    await assertOwner(context.supabase, context.userId);
+    const admin = await getAdminClient();
+    const { error } = await admin
+      .from("profiles")
+      .update({ bonus_points: data.bonusPoints, bonus_followers: data.bonusFollowers })
+      .eq("id", data.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

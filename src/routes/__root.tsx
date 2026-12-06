@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/Header";
 import { InstallFooter } from "@/components/InstallFooter";
+import { AdBanner } from "@/components/OwnerTools";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -150,6 +151,7 @@ function RootComponent() {
       <div className="flex min-h-dvh min-w-0 flex-col">
         <Header />
         <Outlet />
+        <AdBanner />
         <InstallFooter />
       </div>
       <Toaster position="top-center" />
