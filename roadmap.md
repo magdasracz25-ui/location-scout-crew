@@ -13,4 +13,4 @@
 - [x] Restore the industrial palette (concrete dark, rust accent, warning yellow) after the duotone trial- [ ] Licznik powiadomień (+1) na zakładkach i powiadomienia na telefonie
 
 - [x] Owner panel tabs: bonus points/followers and ads
-- [ ] Google AdSense (waits on publisher ID)
+- [x] Add the Google AdSense publisher code and ads.txt (site review remains in AdSense)
