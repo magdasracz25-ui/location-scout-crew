@@ -521,6 +521,13 @@ export type Database = {
         }
         Returns: number
       }
+      get_follow_counts: {
+        Args: { target_id: string }
+        Returns: {
+          followers: number
+          following: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

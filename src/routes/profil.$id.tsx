@@ -100,16 +100,14 @@ function ProfilePage() {
           .limit(100),
         supabase.from("user_roles").select("role").eq("user_id", id),
       ]);
-      const head = { count: "exact" as const, head: true };
-      const [{ count: followers }, { count: following }, { data: myFollow }] = await Promise.all([
-        supabase.from("follows").select("follower_id", head).eq("following_id", id),
-        supabase.from("follows").select("follower_id", head).eq("follower_id", id),
+      const [{ data: followCounts }, { data: myFollow }] = await Promise.all([
+        supabase.rpc("get_follow_counts", { target_id: id }).single(),
         me.userId ? supabase.from("follows").select("follower_id").eq("follower_id", me.userId).eq("following_id", id).maybeSingle() : Promise.resolve({ data: null }),
       ]);
       const totalViews = (places ?? []).reduce((sum, p) => sum + (p.views_count ?? 0), 0);
       return {
-        followers: (followers ?? 0) + (profile?.bonus_followers ?? 0),
-        following: following ?? 0,
+        followers: (followCounts?.followers ?? 0) + (profile?.bonus_followers ?? 0),
+        following: followCounts?.following ?? 0,
         isFollowing: !!myFollow,
         profile,
         stats,
