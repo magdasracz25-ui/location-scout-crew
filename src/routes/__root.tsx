@@ -7,6 +7,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useBlocker,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -17,6 +18,7 @@ import { InstallFooter } from "@/components/InstallFooter";
 import { AdBanner } from "@/components/OwnerTools";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { ADSENSE_PUBLISHER, ADSENSE_SCRIPT_ID } from "@/lib/adsense";
 
 function NotFoundComponent() {
   return (
@@ -86,6 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#161514" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "NullZone" },
+      { name: "google-adsense-account", content: ADSENSE_PUBLISHER },
       { title: "NullZone – mapa opuszczonych miejsc" },
       {
         name: "description",
@@ -112,13 +115,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png", sizes: "180x180" },
       { rel: "icon", href: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
     ],
-    scripts: [
-      {
-        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3422941460497971",
-        async: true,
-        crossOrigin: "anonymous",
-      },
-    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -143,6 +139,17 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+
+  useBlocker({
+    enableBeforeUnload: false,
+    shouldBlockFn: ({ current, next }) => {
+      if (current.pathname === next.pathname || !document.getElementById(ADSENSE_SCRIPT_ID)) return false;
+      // A fresh document prevents Auto Ads from leaking into private/empty screens.
+      const search = router.options.stringifySearch?.(next.search) ?? "";
+      window.location.assign(`${next.pathname}${search}`);
+      return true;
+    },
+  });
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {

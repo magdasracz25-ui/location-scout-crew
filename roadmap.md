@@ -14,3 +14,4 @@
 
 - [x] Owner panel tabs: bonus points/followers and ads
 - [x] Add the Google AdSense publisher code and ads.txt (site review remains in AdSense)
+- [x] Restrict Google ads to substantive approved place details and verify clean navigation to ad-free screens (Google review remains external).

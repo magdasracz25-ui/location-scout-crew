@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Eye, Trash2 } from "lucide-react";
 
@@ -12,6 +12,7 @@ import { useMe } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { deletePhoto, deletePlace } from "@/lib/panel.functions";
 import { formatDateTime, photoUrl } from "@/lib/urbex";
+import { PlaceAdSense } from "@/components/PlaceAdSense";
 
 export const Route = createFileRoute("/miejsce/$id")({
   head: () => ({
@@ -33,6 +34,7 @@ function PlacePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const counted = useRef<string | null>(null);
+  const [loadedPhotoPlace, setLoadedPhotoPlace] = useState<string | null>(null);
 
   const q = useQuery({
     queryKey: ["place", id, me.userId],
@@ -139,7 +141,7 @@ function PlacePage() {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {q.data?.photos.map((p) => (
               <div key={p.id} className="group relative">
-                <img src={photoUrl(p.path)} alt={place.title} loading="lazy" className="aspect-[4/3] w-full rounded-md object-cover" />
+                <img src={photoUrl(p.path)} alt={place.title} loading="lazy" onLoad={() => setLoadedPhotoPlace(id)} className="aspect-[4/3] w-full rounded-md object-cover" />
                 {me.isStaff ? (
                   <Button
                     size="sm"
@@ -153,6 +155,7 @@ function PlacePage() {
               </div>
             ))}
           </div>
+          <PlaceAdSense place={place} photoLoaded={loadedPhotoPlace === id && (q.data?.photos.length ?? 0) > 0} />
           {place.status === "approved" ? <PhotoUpload placeId={id} /> : null}
           {place.status === "approved" ? <PlaceCommunity placeId={id} /> : null}
         </div>
