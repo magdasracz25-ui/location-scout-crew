@@ -184,6 +184,25 @@ export type Database = {
         }
         Relationships: []
       }
+      owner_bootstrap: {
+        Row: {
+          claimed_at: string
+          first_user_id: string
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          first_user_id: string
+          singleton?: boolean
+        }
+        Update: {
+          claimed_at?: string
+          first_user_id?: string
+          singleton?: boolean
+        }
+        Relationships: []
+      }
       place_photos: {
         Row: {
           created_at: string
