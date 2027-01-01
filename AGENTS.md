@@ -19,3 +19,4 @@
 - Closed-app notifications use payload-less VAPID Web Push from a push-only worker (public/push-sw.js, scope /push/, no caching); clients call notifyPush after inserts and the server verifies authorship and dedups via push_log, so no DB triggers or extensions are needed.
 - Private messages are live via a Realtime postgres_changes subscription on messages (RLS-scoped), mounted once in Header through useLiveChat, which also heartbeats profiles.last_seen_at every 2 minutes.
 - Google AdSense loads only on approved place details with substantial descriptions and a rendered photo; after loading ads, cross-page navigation replaces the document so Auto Ads cannot persist on private, navigation-only or empty screens. Keep publisher verification separate from ad serving.
+- Signup assigns roles in the database trigger using a protected singleton owner_bootstrap claim; retain the claim after account deletion so public registration cannot reclaim ownership.
